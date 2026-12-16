@@ -218,13 +218,17 @@
                    font-size: 15px; color: var(--gray); }
   .entry-meta .avatar { display: block; width: 44px; height: 44px;
                         border-radius: 50%; }
+  /* A second byline brings a second photograph. The two sit closer to each
+     other than to the words, so they read as one pair of authors rather than
+     as two bylines side by side. */
+  .entry-meta .author-avatar + .author-avatar { margin-left: calc(.3rem - .75rem); }
   .entry-meta .author a { color: var(--teal); font-weight: 600;
                           text-decoration: none; }
   .entry-meta .author a:hover { text-decoration: underline; }
   /* The credits that follow the byline: the same grey line, set under it rather
      than beside it, and indented to the byline's own left edge so the avatar
      does not leave them hanging. */
-  .entry-credits { margin: .6rem 0 0 calc(44px + .75rem);
+  .entry-credits { margin: .6rem 0 0 calc(2 * 44px + .3rem + .75rem);
                    font-size: 14px; line-height: 1.5; color: var(--gray); }
   .entry-credits p { margin: 0; }
 
@@ -435,6 +439,13 @@
      for it the way a turn's would. */
   .cue.section-head--break { margin-top: 18vh; }
 
+  /* What the piece ends on, after the last line of it: the small grey line the
+     byline's own credits are set in, at the measure the copy is set in — it
+     takes .plain for that, and for the raised level, since the sheet is still
+     up under it. The tail a last paragraph would have had is its own now. */
+  .end-credits { margin: 3.4rem 0 55vh; font-size: 14px; line-height: 1.6;
+                 color: var(--gray); }
+
   /* A tail where a chapter ends the piece. Where copy follows, the gap that cue
      carries above it is longer and the two collapse to it. */
   .card--last { margin-bottom: 55vh; }
@@ -518,6 +529,9 @@
     .shot--solo img { max-height: 40vh; max-width: 86vw; }
     .shot figcaption { width: auto; min-width: 0; font-size: 13px; }
     .entry-title { font-size: clamp(30px, 8vw, 42px); }
+    /* Two photographs and a shelf to clear them leaves the credits a third of
+       a phone's width to wrap in, so here they start at the margin. */
+    .entry-credits { margin-left: 0; }
 
   }
 
@@ -600,11 +614,13 @@
         <span class="author-avatar"><img alt="Avatar photo" class="avatar avatar-80 photo" width="80" height="80"
           src="https://signalcleveland.org/wp-content/uploads/2025/10/cropped-HeadShot-Street-Sense-Franzi-rotated-1-80x80.jpeg"
           srcset="https://signalcleveland.org/wp-content/uploads/2025/10/cropped-HeadShot-Street-Sense-Franzi-rotated-1-160x160.jpeg 2x"></span>
-        <span class="byline"><span>by</span> <span class="author vcard"><a class="url fn n" href="https://signalcleveland.org/author/fwild/">Franziska Wild</a></span></span>
+        <span class="author-avatar"><img alt="Avatar photo" class="avatar avatar-80 photo" width="80" height="80"
+          src="https://signalcleveland.org/wp-content/uploads/2025/07/cropped-Mikey_SelfPortrait-1-80x80.jpg"
+          srcset="https://signalcleveland.org/wp-content/uploads/2025/07/cropped-Mikey_SelfPortrait-1-160x160.jpg 2x"></span>
+        <span class="byline"><span>by</span> <span class="author vcard"><a class="url fn n" href="https://signalcleveland.org/author/fwild/">Franziska Wild</a></span> and <span class="author vcard"><a class="url fn n" href="https://signalcleveland.org/author/mindriolo/">Michael Indriolo</a></span></span>
       </div>
       <div class="entry-credits">
         <p>Photos by Michael Indriolo/Signal Cleveland and Catchlight Local</p>
-        <p>Design and layout by Emma Sedlak</p>
       </div>
     </header>
 
@@ -937,6 +953,8 @@
     <p class="cue para plain" data-view="city" data-squares="on" data-tracts="off" data-screen="mid">But no matter how well she tends her white yucca blossoms and black-eyed susans, the school across the street remains an eyesore.</p>
 
     <p class="cue para plain" data-view="city" data-squares="on" data-tracts="off" data-screen="mid">It’s also a refuge for the neighborhood groundhogs. Sitting on her porch in the evenings, she watches them chase each other through the schoolyard, where many years ago, kids used to romp.</p>
+
+    <p class="end-credits plain">Data analysis by Cid Standifer, layout and web design by Emma Sedlak, editing by Rachel Dissell and copy-editing by Mary Ellen Huesken.</p>
 
   </div>
 </div>
