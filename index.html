@@ -225,10 +225,15 @@
   .entry-meta .author a { color: var(--teal); font-weight: 600;
                           text-decoration: none; }
   .entry-meta .author a:hover { text-decoration: underline; }
-  /* The credits that follow the byline: the same grey line, set under it rather
-     than beside it, and indented to the byline's own left edge so the avatar
-     does not leave them hanging. */
-  .entry-credits { margin: .6rem 0 0 calc(2 * 44px + .3rem + .75rem);
+  /* The byline and the credits under it are one group, only as wide as the
+     wider of the two, so the credits can be centred on the byline rather than
+     on the column — which is set left, like everything else in the masthead,
+     and so is the byline itself. Capped at the column's width, so a long
+     credit wraps rather than running out of it. */
+  .entry-byline  { width: fit-content; max-width: 100%; }
+  /* The credits that follow the byline: the same grey line, set under it
+     rather than beside it, and centred on it. */
+  .entry-credits { margin: .6rem 0 0; text-align: center;
                    font-size: 14px; line-height: 1.5; color: var(--gray); }
   .entry-credits p { margin: 0; }
 
@@ -586,9 +591,6 @@
     .shot--solo img { max-height: 40vh; max-width: 86vw; }
     .shot figcaption { width: auto; min-width: 0; font-size: 13px; }
     .entry-title { font-size: clamp(30px, 8vw, 42px); }
-    /* Two photographs and a shelf to clear them leaves the credits a third of
-       a phone's width to wrap in, so here they start at the margin. */
-    .entry-credits { margin-left: 0; }
 
   }
 
@@ -674,17 +676,19 @@
     <header class="cue masthead" data-view="city" data-squares="off" data-tracts="off" data-screen="track" data-plate="opener">
       <h1 class="entry-title">How closing a school changes a community</h1>
       <p class="entry-subhead">Old buildings, faded bricks and the fallout of a school closure</p>
-      <div class="entry-meta">
-        <span class="author-avatar"><img alt="Avatar photo" class="avatar avatar-80 photo" width="80" height="80"
-          src="https://signalcleveland.org/wp-content/uploads/2025/10/cropped-HeadShot-Street-Sense-Franzi-rotated-1-80x80.jpeg"
-          srcset="https://signalcleveland.org/wp-content/uploads/2025/10/cropped-HeadShot-Street-Sense-Franzi-rotated-1-160x160.jpeg 2x"></span>
-        <span class="author-avatar"><img alt="Avatar photo" class="avatar avatar-80 photo" width="80" height="80"
-          src="https://signalcleveland.org/wp-content/uploads/2025/07/cropped-Mikey_SelfPortrait-1-80x80.jpg"
-          srcset="https://signalcleveland.org/wp-content/uploads/2025/07/cropped-Mikey_SelfPortrait-1-160x160.jpg 2x"></span>
-        <span class="byline"><span>by</span> <span class="author vcard"><a class="url fn n" href="https://signalcleveland.org/author/fwild/">Franziska Wild</a></span> and <span class="author vcard"><a class="url fn n" href="https://signalcleveland.org/author/mindriolo/">Michael Indriolo</a></span></span>
-      </div>
-      <div class="entry-credits">
-        <p>Photos by Michael Indriolo/Signal Cleveland and Catchlight Local</p>
+      <div class="entry-byline">
+        <div class="entry-meta">
+          <span class="author-avatar"><img alt="Avatar photo" class="avatar avatar-80 photo" width="80" height="80"
+            src="https://signalcleveland.org/wp-content/uploads/2025/10/cropped-HeadShot-Street-Sense-Franzi-rotated-1-80x80.jpeg"
+            srcset="https://signalcleveland.org/wp-content/uploads/2025/10/cropped-HeadShot-Street-Sense-Franzi-rotated-1-160x160.jpeg 2x"></span>
+          <span class="author-avatar"><img alt="Avatar photo" class="avatar avatar-80 photo" width="80" height="80"
+            src="https://signalcleveland.org/wp-content/uploads/2025/07/cropped-Mikey_SelfPortrait-1-80x80.jpg"
+            srcset="https://signalcleveland.org/wp-content/uploads/2025/07/cropped-Mikey_SelfPortrait-1-160x160.jpg 2x"></span>
+          <span class="byline"><span>by</span> <span class="author vcard"><a class="url fn n" href="https://signalcleveland.org/author/fwild/">Franziska Wild</a></span> and <span class="author vcard"><a class="url fn n" href="https://signalcleveland.org/author/mindriolo/">Michael Indriolo</a></span></span>
+        </div>
+        <div class="entry-credits">
+          <p>Photos by Michael Indriolo/Signal Cleveland and Catchlight Local</p>
+        </div>
       </div>
     </header>
 
