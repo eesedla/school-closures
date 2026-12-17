@@ -452,9 +452,14 @@
   /* What the piece ends on, after the last line of it: the small grey line the
      byline's own credits are set in, at the measure the copy is set in — it
      takes .plain for that, and for the raised level, since the sheet is still
-     up under it. The tail a last paragraph would have had is its own now. */
-  .end-credits { margin: 3.4rem 0 55vh; font-size: 14px; line-height: 1.6;
-                 color: var(--gray); }
+     up under it. The tail a last paragraph would have had is its own now.
+     Top and foot only, and in longhand: .plain is what pulls a line out of the
+     rail and across the window, and it does that with a margin-left. A margin
+     shorthand here would set that back to nothing — this rule is the later of
+     the two — and leave the credits sitting in the right-hand track while
+     every line above them is centred on the screen. */
+  .end-credits { margin-top: 3.4rem; margin-bottom: 55vh;
+                 font-size: 14px; line-height: 1.6; color: var(--gray); }
 
   /* A tail where a chapter ends the piece. Where copy follows, the gap that cue
      carries above it is longer and the two collapse to it. */
