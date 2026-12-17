@@ -394,6 +394,12 @@
      beat of its own, and the scroll it would otherwise take is scroll with
      nothing on the screen at all. */
   .hold--last { height: 25vh; margin-top: 35vh; }
+  /* A beat only the phone has: there a stacked pair leaves a half at a time,
+     so the sheet holds the upper one alone before it goes. Side by side the
+     pair leaves together and there is nothing here to wait for — no height,
+     no gap, and the state it asks for is the state already up, so a reader on
+     a wide screen passes through it without it costing them a pixel. */
+  .hold--out { height: 0; margin-top: 0; }
   /* The beat that empties the sheet. Nothing is on it: the photographs before
      it are taken off here, and the copy below has not arrived, so the whole of
      its job is to be the gap between them. It keeps a hold's own height rather
@@ -439,6 +445,10 @@
      for it the way a turn's would. */
   .cue.section-head--break { margin-top: 18vh; }
 
+  /* The phone's copy of the opening caption. See the markup: off a phone the
+     plate carries its own and this one is not in the page. */
+  .hero-caption { display: none; }
+
   /* What the piece ends on, after the last line of it: the small grey line the
      byline's own credits are set in, at the measure the copy is set in — it
      takes .plain for that, and for the raised level, since the sheet is still
@@ -462,30 +472,52 @@
        screen instead of pinning. As a block its containing block is the whole
        piece, so it can hold the top of the window for all of it. */
     .piece { display: block; }
-    /* It does not hold it yet, though. The opening photograph is the top of
-       the page rather than a track of its own: it stands still under the
-       headline, and the two of them go up the window together on the first
-       scroll, which is what uncovers the copy underneath. Over the copy when
-       it is pinned, so the copy passes behind it rather than across it — the
-       rail's own raised levels, the cards and the full-window paragraphs,
-       are 5. */
-    .stage-col { position: relative; height: 52vh; z-index: 6; }
-    /* It takes the top of the window from the headline onwards. The switch is
-       made while the white sheet covers the window, so the jump it would
-       otherwise make — from scrolled away to pinned — happens behind it. */
-    body.past-masthead .stage-col { position: sticky; top: 0; }
+    /* The piece opens on the photograph alone, the size of the screen, and the
+       screen is what it keeps: the stage is pinned from the first pixel and
+       the opening rides up over it. Over the copy, so the copy passes behind
+       it rather than across it — the rail's own raised levels, the cards and
+       the full-window paragraphs, are 5.
+       The box it holds in the flow is a window tall for the whole piece. What
+       changes after the opening is the band inside it, and only that: giving
+       the box itself back its 48vh would shorten the page under the reader
+       and take their place with it. */
+    .stage-col { position: sticky; top: 0; height: 100vh; z-index: 6;
+                 background: none; }
+    .stage     { background: var(--navy); }
+    /* From the headline onwards the picture is a band at the top with the copy
+       reading under it, which is the shape the rest of the piece is in. The
+       switch is made while the white sheet covers the window, so it is never
+       seen; below the band the column is empty and whatever is behind it
+       shows through. */
+    body.past-masthead .stage { height: 52vh; }
+    /* Nothing is cropped to fit: the picture keeps the shape it was taken in
+       and is centred in the window, which is all that is on the screen. Its
+       caption is in the rail instead, so it can scroll. Both classes are named
+       so these beat the captioned-plate sizes further down whatever order they
+       end up in — .plate--cap img carries the same weight on its own. */
+    .plate--cap.plate--hero { padding: 0; }
+    .plate--cap.plate--hero img { max-height: 100vh; max-width: 100vw; }
+    .plate--cap.plate--hero figcaption { display: none; }
     /* Except where something is meant to be over the stage: a white sheet,
        which covers the window whole. */
     body.on-sheet .stage-col { z-index: 2; }
     .rail { padding: 0 7vw; }
-    /* Tight under the photograph's caption: the two read as one opening. */
-    .masthead { padding-top: 2.4vh; margin-bottom: 12vh; }
-    /* And the copy follows that opening straight up the window rather than
-       waiting out a screen of white behind it. It can: it is already on white,
-       the sheet coming up behind it is the same white, and it reads over that
-       sheet rather than under it. A chapter turn's usual screen and a half of
-       blank rail is for a chapter that changes what is on the screen. */
-    .cue.lead { margin-top: 24vh; }
+    /* The caption first and the headline after it, each on its own white, each
+       crossing the picture on its own with the picture showing between them.
+       White because the type has to stay legible wherever on the photograph it
+       happens to be, and full width because the rail's padding is given back
+       by the negative margin and taken again as the panel's own. Raised over
+       the stage, which everything else in the rail passes behind. */
+    .hero-caption { display: block; position: relative; z-index: 7;
+                    background: #fff; margin: 0 -7vw 26vh; padding: .8rem 7vw;
+                    font-size: 13px; line-height: 1.5; color: var(--gray); }
+    .masthead { position: relative; z-index: 7; background: #fff;
+                margin: 0 -7vw 12vh; padding: 3vh 7vw 4vh; }
+    /* The intro copy takes the ordinary turn's gap here, which it did not have
+       to when the photograph scrolled away with the headline and left white
+       behind it. The photograph stays now, so the copy has to wait out the
+       sheet coming up over it rather than arrive on top of a picture.
+       — see .cue.screen-turn, which the first of it picks up for being one. */
     .para { max-width: none; }
     .card { max-width: none; }
     /* One column, so the rail already starts at the left edge: only its own
@@ -525,6 +557,26 @@
                  justify-items: stretch; row-gap: 3vh; padding-inline: 7vw; }
     .shot--left  { grid-row: 1; grid-column: 1; }
     .shot--right { grid-row: 2; grid-column: 1; }
+    /* The first picture of a sequence comes up while the copy before it is
+       still going off the top, rather than waiting out a screen of white after
+       it: stacked, it arrives at the foot of the window, which is the other
+       end of it from the line still leaving. The copy fades as it goes — see
+       body.shots-up — so the two cross rather than collide. */
+    .cue.hold--meets { margin-top: 45vh; }
+    /* Stacked, the second half joins the first a little sooner than a beat of
+       its own would take: the two belong to one picture of the place, and a
+       screen and a bit of scroll between them reads as two separate beats
+       rather than one arriving after the other. */
+    .cue.hold--joins { margin-top: 75vh; }
+    /* The lower half goes first, and the sheet holds the upper one for a beat
+       on its own. */
+    .cue.hold--out { height: 10vh; margin-top: 60vh; }
+    /* Then the copy comes up from the foot of the window as that last half
+       fades off it: short enough that the first line is at the bottom of the
+       screen at the moment the picture is told to go, so the one rises as the
+       other leaves rather than after it. Off a phone they do not overlap at
+       all — see .cue.rise, which keeps the copy a screen clear. */
+    .cue.rise { margin-top: 30vh; }
     .shot img { max-height: 32vh; max-width: 86vw; margin-inline: auto; }
     .shot--solo img { max-height: 40vh; max-width: 86vw; }
     .shot figcaption { width: auto; min-width: 0; font-size: 13px; }
@@ -607,6 +659,13 @@
        the two labelled schools. -->
   <div class="rail">
 
+    <!-- The opening photograph's caption again, for the phone, where the
+         picture holds the whole screen and the caption rides up over it
+         instead of sitting under it. Exactly one of the two is ever in the
+         page: this one is display:none off a phone, the plate's own is
+         display:none on one. If the wording changes, it changes twice. -->
+    <p class="hero-caption">A sign on the South High School building advertises the school’s final graduation in 2010.</p>
+
     <header class="cue masthead" data-view="city" data-squares="off" data-tracts="off" data-screen="track" data-plate="opener">
       <h1 class="entry-title">How closing a school changes a community</h1>
       <p class="entry-subhead">Old buildings, faded bricks and the fallout of a school closure</p>
@@ -642,9 +701,11 @@
 
     <!-- The photographs have no copy to read, so each beat of them is an empty
          cue, and the gap above one is how long the beat before it holds. -->
-    <div class="cue hold" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="opener" data-shot="left" aria-hidden="true"></div>
+    <div class="cue hold hold--meets" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="opener" data-shot="left" aria-hidden="true"></div>
 
-    <div class="cue hold" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="opener" data-shot="pair" aria-hidden="true"></div>
+    <div class="cue hold hold--joins" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="opener" data-shot="pair" aria-hidden="true"></div>
+
+    <div class="cue hold hold--out" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="opener" data-shot="pair-out" aria-hidden="true"></div>
 
     <!-- The sheet empties, and only then does the copy come back onto it: the
          beat below takes the pair off, and .rise holds the first line off the
@@ -662,14 +723,14 @@
 
     <p class="cue para plain" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="opener" data-shot="none">They told us these buildings attracted vandalism, theft and illegal dumping. And they pointed to them as evidence that people with power didn’t care about their neighborhoods.</p>
 
-    <div class="cue hold" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="opener" data-shot="two-left" aria-hidden="true"></div>
+    <div class="cue hold hold--meets" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="opener" data-shot="two-left" aria-hidden="true"></div>
 
-    <div class="cue hold" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="opener" data-shot="two-pair" aria-hidden="true"></div>
+    <div class="cue hold hold--joins" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="opener" data-shot="two-pair" aria-hidden="true"></div>
 
-    <div class="cue hold" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="opener" data-shot="two-solo" aria-hidden="true"></div>
+    <div class="cue hold hold--out" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="opener" data-shot="two-pair-out" aria-hidden="true"></div>
 
-    <!-- The one that came alone goes, and the copy comes onto the white it
-         leaves: the same two beats as above. -->
+    <!-- The pair goes and the copy comes onto the white it leaves, the same
+         beats as above. -->
     <div class="cue hold hold--clear" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="opener" data-shot="none" aria-hidden="true"></div>
 
     <p class="cue para plain rise" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="opener" data-shot="none">Down the block from Audubon, Clarice Washington pushed aside the wire gate she uses to keep groundhogs out and invited us onto her porch. White yucca blossoms stood out in the front garden.</p>
@@ -840,7 +901,9 @@
          set into the column the same way the copy is. -->
     <div class="cue hold hold--first" data-view="city" data-squares="on" data-tracts="off" data-screen="mid" data-shot="mid-left" aria-hidden="true"></div>
 
-    <div class="cue hold" data-view="city" data-squares="on" data-tracts="off" data-screen="mid" data-shot="mid-pair" aria-hidden="true"></div>
+    <div class="cue hold hold--joins" data-view="city" data-squares="on" data-tracts="off" data-screen="mid" data-shot="mid-pair" aria-hidden="true"></div>
+
+    <div class="cue hold hold--out" data-view="city" data-squares="on" data-tracts="off" data-screen="mid" data-shot="mid-pair-out" aria-hidden="true"></div>
 
     <div class="cue hold hold--clear" data-view="city" data-squares="on" data-tracts="off" data-screen="mid" data-shot="none" aria-hidden="true"></div>
 
@@ -988,8 +1051,7 @@
     </figure>
   </div>
 
-  <!-- The second sequence, after the copy has crossed the sheet again: the same
-       two sides, then one alone. -->
+  <!-- The second sequence, after the copy has crossed the sheet again. -->
   <div class="shot-pair">
     <figure class="shot shot--left" id="shot-two-left">
       <img src="https://signalcleveland.org/wp-content/uploads/2026/12/FINAL-Cleveland-Closed-Schools-Population-3-scaled.jpg"
@@ -1004,11 +1066,6 @@
     </figure>
   </div>
 
-  <figure class="shot shot--solo" id="shot-two-solo">
-    <img src="https://signalcleveland.org/wp-content/uploads/2026/12/FINAL-Cleveland-Closed-Schools-Population-5-scaled.jpg"
-         alt="" width="2048" height="2560" loading="lazy" decoding="async">
-    <figcaption>Children run down the sidewalk on their way to Luke Easter Park.</figcaption>
-  </figure>
 </div>
 
 <!-- The third sheet, between the Fulton chapter and the close. Its two
@@ -2081,18 +2138,38 @@
   const SHOT_BEATS = {
     none: [],
     left: ['shot-left'], pair: ['shot-left', 'shot-right'],
+    'pair-out': ['shot-left', 'shot-right'],
+    'two-pair-out': ['shot-two-left', 'shot-two-right'],
+    'mid-pair-out': ['shot-mid-left', 'shot-mid-right'],
     'two-left': ['shot-two-left'],
     'two-pair': ['shot-two-left', 'shot-two-right'],
-    'two-solo': ['shot-two-solo'],
     'mid-left': ['shot-mid-left'],
     'mid-pair': ['shot-mid-left', 'shot-mid-right']
   };
   let curShot = 'none';
 
+  // What a phone makes of the beats a pair is read in. Side by side the pair
+  // arrives from the left, which is where reading starts, and leaves together.
+  // Stacked, it is met from the foot of the window and leaves the same way: the
+  // lower half comes first and goes first, so the sheet holds one half alone at
+  // either end — the lower on the way in, the upper on the way out. The
+  // -out beats are those second halves; side by side they name the whole pair,
+  // which is what is up already, so the beat passes without changing anything.
+  const PHONE = window.matchMedia('(max-width: 900px)');
+  const PHONE_BEATS = {
+    left:         ['shot-right'],     'pair-out':     ['shot-left'],
+    'two-left':   ['shot-two-right'], 'two-pair-out': ['shot-two-left'],
+    'mid-left':   ['shot-mid-right'], 'mid-pair-out': ['shot-mid-left']
+  };
+
+  function beatFigures(name) {
+    return (PHONE.matches && PHONE_BEATS[name]) || SHOT_BEATS[name] || [];
+  }
+
   function applyShot(name) {
     if (name === curShot) return;
     curShot = name;
-    const up = SHOT_BEATS[name] || [];
+    const up = beatFigures(name);
     // Whether anything is on a sheet at all, which is what the copy on one
     // reads to stay off it. Set before the figures, so the copy is already
     // standing down as the first picture starts to arrive.
@@ -2160,14 +2237,41 @@
     // A looping clip is exactly what reduced motion asks us not to start; the
     // poster carries the chapter in that case.
     if (reduceMotion) return;
-    if (name === 'montage') montageVideo.play().catch(() => {});  // autoplay can still be refused
-    else montageVideo.pause();
+    if (name === 'montage') { playClip(); window.addEventListener('pointerdown', playClip); }
+    else { montageVideo.pause(); window.removeEventListener('pointerdown', playClip); }
   }
+
+  // Asking it to play is not the same as it playing, and a promise refused once
+  // never asks again on its own — which is what left the poster standing in
+  // for the chapter for good. On a phone the ask can come to nothing three
+  // ways, so it is met three ways.
+  //
+  // There may be nothing to start on: preload is a hint, and a phone is free
+  // to ignore it, so if not a byte has arrived the file is sent for outright.
+  // There may not be enough yet: the file is 33 MB, and a slow connection can
+  // easily not have the head of it by the time the chapter comes up, so the
+  // ask is repeated every time the clip has more to play with. And a phone
+  // saving power refuses every unprompted start there is, whatever the clip
+  // and however muted: nothing clears that but the reader touching the screen,
+  // so while this chapter is the one on the screen, their touches ask again.
+  // If all three come to nothing the poster carries the chapter, which is what
+  // it is there for.
+  function playClip() {
+    if (reduceMotion || curScreen !== 'montage') return;
+    montageVideo.muted = true;              // the property, which is what is read
+    if (!montageVideo.readyState) montageVideo.load();
+    const started = montageVideo.play();
+    if (started) started.catch(() => {});
+  }
+  ['loadeddata', 'canplay', 'canplaythrough'].forEach(
+    e => montageVideo.addEventListener(e, playClip));
 
   // The clip is on screen the moment its chapter arrives, so the fetch starts a
   // few screens earlier instead of at the crossfade. It is 33 MB, though, so a
   // reader who is paying for the bytes waits for the crossfade instead and
-  // reads the first lines over the first frame.
+  // reads the first lines over the first frame. Either way the file is laid
+  // out head first, so playing can start on what has arrived rather than
+  // waiting for all of it.
   function warmClip(name) {
     if (reduceMotion) return;
     const clip = name === 'montage' ? montageVideo : null;
@@ -2300,9 +2404,20 @@
   let pinTimer;
   function setPinned(on) {
     clearTimeout(pinTimer);
-    if (!on) return document.body.classList.remove('past-masthead');
-    pinTimer = setTimeout(() => document.body.classList.add('past-masthead'),
-                          SCREEN_FADE_MS);
+    if (!on) return applyPinned(false);
+    pinTimer = setTimeout(() => applyPinned(true), SCREEN_FADE_MS);
+  }
+
+  // On a phone this class is also what takes the stage from the whole window
+  // down to the band at the top of it, so the canvas is a different shape
+  // after it and has to be told, and the camera put back inside the new one.
+  // Both happen under the sheet. Off a phone the stage does not change size
+  // and the refit lands the camera exactly where it already was.
+  function applyPinned(on) {
+    if (document.body.classList.contains('past-masthead') === on) return;
+    document.body.classList.toggle('past-masthead', on);
+    map.resize();
+    moveCamera(curView, 0);
   }
 
   function settleScreen() {
