@@ -447,8 +447,12 @@
                        font-size: clamp(24px, 2.6vw, 34px); line-height: 1.2; }
   /* A section head that falls inside a chapter rather than at a turn, so it
      takes air enough above it to read as a break without the chapter stopping
-     for it the way a turn's would. */
-  .cue.section-head--break { margin-top: 18vh; }
+     for it the way a turn's would. What is above it here is a photograph and
+     its caption, which carry air of their own, so the two together are the
+     break and this need only be the rest of it. Below about 6vh the figure's
+     own foot is the wider of the two and setting this smaller stops doing
+     anything. */
+  .cue.section-head--break { margin-top: 8vh; }
 
   /* The phone's copy of the opening caption. See the markup: off a phone the
      plate carries its own and this one is not in the page. */
@@ -513,13 +517,18 @@
     body.on-sheet .stage-col { z-index: 2; }
     .rail { padding: 0 7vw; }
     /* The caption first and the headline after it, each on its own white, each
-       crossing the picture on its own with the picture showing between them.
-       White because the type has to stay legible wherever on the photograph it
-       happens to be, and full width because the rail's padding is given back
-       by the negative margin and taken again as the panel's own. Raised over
-       the stage, which everything else in the rail passes behind. */
+       crossing the picture on its own — the caption is gone off the top before
+       the headline is up from the foot, with the photograph alone on the
+       screen in between, so they are read one at a time rather than as a
+       column of two. That is what the gap under the caption is: a window of it
+       and a little more, since the headline starts arriving a window below the
+       caption's own foot. White because the type has to stay legible wherever
+       on the photograph it happens to be, and full width because the rail's
+       padding is given back by the negative margin and taken again as the
+       panel's own. Raised over the stage, which everything else in the rail
+       passes behind. */
     .hero-caption { display: block; position: relative; z-index: 7;
-                    background: #fff; margin: 0 -7vw 26vh; padding: .8rem 7vw;
+                    background: #fff; margin: 0 -7vw 110vh; padding: .8rem 7vw;
                     font-size: 13px; line-height: 1.5; color: var(--gray); }
     .masthead { position: relative; z-index: 7; background: #fff;
                 margin: 0 -7vw 12vh; padding: 3vh 7vw 4vh; }
