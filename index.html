@@ -38,7 +38,7 @@
     --win: 100vw;
     /* The size the piece reads at, and so the size its measure is counted in.
        It is a variable rather than a number written out at each use because
-       .plain sets its measure in ems and would otherwise count them in the
+       .sc-plain sets its measure in ems and would otherwise count them in the
        font size of whatever carries the class — a heading at 34px, a figure
        caption at the body's own size — and set every one of them to a
        different width, each centred on a column of its own. */
@@ -49,14 +49,14 @@
          font-family: var(--font-body); color: var(--slate); }
 
   /* ---- two-track layout: sticky visual left, scrolling copy right ---- */
-  .piece { display: grid; grid-template-columns: 55% 45%; }
+  .sc-piece { display: grid; grid-template-columns: 55% 45%; }
 
-  .stage-col { position: sticky; top: 0; height: 100vh;
+  .sc-stage-col { position: sticky; top: 0; height: 100vh;
                align-self: start;       /* sticky in a grid wants an explicit start */
                z-index: 2;              /* copy scrolls behind the stage, not over it */
                background: var(--navy); }
-  .stage     { position: relative; width: 100%; height: 100%; overflow: hidden; }
-  #map       { position: absolute; inset: 0; }
+  .sc-stage     { position: relative; width: 100%; height: 100%; overflow: hidden; }
+  #sc-map       { position: absolute; inset: 0; }
 
 
   /* Full-stage layers over the map: the opening photograph and the portraits
@@ -71,15 +71,15 @@
      background of its own a plate would be a window onto it. White rather than
      the navy behind the map, so the picture sits on the same sheet the copy
      column does. */
-  .plate { position: absolute; inset: 0; margin: 0; z-index: 2; background: #fff;
+  .sc-plate { position: absolute; inset: 0; margin: 0; z-index: 2; background: #fff;
            opacity: 0; transition: opacity .6s ease; pointer-events: none; }
-  .plate.is-visible { opacity: 1; }
-  .plate img { display: block; width: 100%; height: 100%; }
+  .sc-plate.sc-is-visible { opacity: 1; }
+  .sc-plate img { display: block; width: 100%; height: 100%; }
   /* Photographs keep the shape they were taken in and sit inside the stage,
      held off its edges so the white runs all the way round them. The inset is
      in vh on all four sides rather than a percentage, so it measures the same
      on the sides as it does top and bottom. */
-  .plate img   { object-fit: contain; padding: 3vh; box-sizing: border-box; }
+  .sc-plate img   { object-fit: contain; padding: 3vh; box-sizing: border-box; }
 
   /* ---- a plate with a line under it ----
      The picture gives the bottom of the stage up to its caption and a little
@@ -89,13 +89,13 @@
      then takes whatever the column turns out to be — the same arrangement as
      the photographs on the white sheets. Height in vh rather than a share of
      the plate, which the picture is itself what decides. */
-  .plate--cap { display: grid; grid-template-columns: auto;
+  .sc-plate--cap { display: grid; grid-template-columns: auto;
                 justify-content: center; align-content: center;
                 padding: 3vh 3vh 2.6vh; box-sizing: border-box; }
-  .plate--cap img { width: auto; height: auto; padding: 0;
+  .sc-plate--cap img { width: auto; height: auto; padding: 0;
                     max-height: 78vh; max-width: 48vw; }
-  .plate--cap--small img { max-height: 68vh; }
-  .plate--cap figcaption { width: 0; min-width: 100%;
+  .sc-plate--cap--small img { max-height: 68vh; }
+  .sc-plate--cap figcaption { width: 0; min-width: 100%;
                            margin-top: .9rem; font-size: 14px; line-height: 1.5;
                            color: var(--gray); }
 
@@ -103,15 +103,15 @@
      zoom. MapLibre writes `transform` on the marker element itself, so the square
      is a child: animating the marker's own transform would fight its positioning.
      --i staggers them in one after another. */
-  .closure     { width: 9px; height: 9px; pointer-events: none; }
-  .closure-box { display: block; width: 100%; height: 100%;
+  .sc-closure     { width: 9px; height: 9px; pointer-events: none; }
+  .sc-closure-box { display: block; width: 100%; height: 100%;
                  opacity: 0; transform: scale(.4);
                  transition: opacity .45s ease, transform .45s ease,
                              background-color .6s ease; }
-  .closure-box--old { background: var(--yellow); }
-  .closure-box--new { background: var(--red); }
-  body.closures-on     .closure-box--old,
-  body.closures-new-on .closure-box--new { opacity: 1; transform: none;
+  .sc-closure-box--old { background: var(--yellow); }
+  .sc-closure-box--new { background: var(--red); }
+  body.sc-closures-on     .sc-closure-box--old,
+  body.sc-closures-new-on .sc-closure-box--new { opacity: 1; transform: none;
                                            transition-delay: calc(var(--i) * 70ms); }
   /* Two schools the copy stops on by name. A square can say that a school
      closed there; it cannot say which school, so these say it in words. Fixed
@@ -120,8 +120,8 @@
      itself has no size, so the point is its own centre — the dot is pulled
      back by half of itself to sit on it, and the label is set out to the right
      of where the dot would be, clear of the square underneath one of them. */
-  .pin { width: 0; height: 0; pointer-events: none; }
-  .pin-dot   { position: absolute; left: -5px; top: -5px;
+  .sc-pin { width: 0; height: 0; pointer-events: none; }
+  .sc-pin-dot   { position: absolute; left: -5px; top: -5px;
                width: 10px; height: 10px; border-radius: 50%;
                background: var(--red); box-shadow: 0 0 0 2px rgba(0,0,0,.45);
                opacity: 0; transform: scale(.4);
@@ -129,7 +129,7 @@
   /* Set like the legend rather than like copy: the same condensed face, and
      the same shadow, which is what keeps white legible over whatever the
      satellite happens to put underneath it. */
-  .pin-label { position: absolute; left: 11px; top: 0; transform: translateY(-50%);
+  .sc-pin-label { position: absolute; left: 11px; top: 0; transform: translateY(-50%);
                white-space: nowrap;
                font-family: var(--font-heading); font-weight: 700;
                font-size: 15px; line-height: 1.2; color: #fff;
@@ -137,75 +137,75 @@
                opacity: 0; transition: opacity .5s ease; }
   /* Nothing is read on a sheet while a photograph is on it, in either
      direction. The gaps above and below a clearing beat are what keep the copy
-     off the window — see .hold--clear and .rise — and this is what makes that
+     off the window — see .sc-hold--clear and .sc-rise — and this is what makes that
      a rule rather than a sum: copy on a sheet cannot paint over a picture even
      if a beat is retuned later, or the reader arrives at a speed the fade
      cannot keep up with. In normal reading it never shows, because the copy it
      hides is a screen and a half below the window at the moment it hides it. */
-  body.shots-up .plain { opacity: 0; transition: opacity .55s ease; }
+  body.sc-shots-up .sc-plain { opacity: 0; transition: opacity .55s ease; }
 
-  body.pins-on .pin-dot   { opacity: 1; transform: none; }
-  body.pins-on .pin-label { opacity: 1; }
+  body.sc-pins-on .sc-pin-dot   { opacity: 1; transform: none; }
+  body.sc-pins-on .sc-pin-label { opacity: 1; }
 
   /* Legend. Tied to the map being the visible plate as well as to the squares,
      so it cannot strand itself on top of a photograph: the narrative sections
      leave the squares switched on underneath their plates. */
-  .legend { position: absolute; left: 2vh; top: 2vh; z-index: 7;
+  .sc-legend { position: absolute; left: 2vh; top: 2vh; z-index: 7;
             opacity: 0; transition: opacity .5s ease; pointer-events: none; }
   /* Except wherever the choropleth is up, which is what the top left belongs
      to: its title and key sit there, and the squares are listed underneath, at
      the foot of the same side. */
-  body.tracts-on .legend { top: auto; bottom: 2vh; }
-  body.on-map.closures-on .legend { opacity: 1; }
+  body.sc-tracts-on .sc-legend { top: auto; bottom: 2vh; }
+  body.sc-on-map.sc-closures-on .sc-legend { opacity: 1; }
   /* The key to the squares is set like a label on the map rather than like
      body copy: the condensed face the headings use, a size up from the key
      under the choropleth's title, which keeps its own smaller setting. */
-  .legend .legend-row { font-family: var(--font-heading); font-weight: 700;
+  .sc-legend .sc-legend-row { font-family: var(--font-heading); font-weight: 700;
                         font-size: 18px; gap: .6rem; margin-bottom: .6rem; }
-  .legend .legend-swatch { width: 15px; height: 15px; }
-  .legend-row { display: flex; align-items: center; gap: .55rem; margin: 0 0 .5rem;
+  .sc-legend .sc-legend-swatch { width: 15px; height: 15px; }
+  .sc-legend-row { display: flex; align-items: center; gap: .55rem; margin: 0 0 .5rem;
                 font-size: 14px; line-height: 1.2; color: #fff;
                 text-shadow: 0 1px 3px rgba(0,0,0,.6); }
-  .legend-row:last-child { margin-bottom: 0; }
-  .legend-swatch { display: block; width: 12px; height: 12px; flex: none; }
-  .legend-row--old .legend-swatch { background: var(--yellow); }
-  .swatch--high { background: var(--loss-high); }
-  .swatch--mid  { background: var(--loss-mid); }
-  .swatch--low  { background: var(--loss-low); }
-  .swatch--grew { background: var(--growth); }
-  .legend-row--new .legend-swatch { background: var(--red); }
+  .sc-legend-row:last-child { margin-bottom: 0; }
+  .sc-legend-swatch { display: block; width: 12px; height: 12px; flex: none; }
+  .sc-legend-row--old .sc-legend-swatch { background: var(--yellow); }
+  .sc-swatch--high { background: var(--loss-high); }
+  .sc-swatch--mid  { background: var(--loss-mid); }
+  .sc-swatch--low  { background: var(--loss-low); }
+  .sc-swatch--grew { background: var(--growth); }
+  .sc-legend-row--new .sc-legend-swatch { background: var(--red); }
   /* The second entry waits for the squares it describes. */
-  .legend-row--new { opacity: 0; transition: opacity .5s ease; }
-  body.closures-new-on .legend-row--new { opacity: 1; }
+  .sc-legend-row--new { opacity: 0; transition: opacity .5s ease; }
+  body.sc-closures-new-on .sc-legend-row--new { opacity: 1; }
 
   /* The title the choropleth is read by. It belongs to the map, so it rides
-     inside .stage and takes the window along with it; top left, against the
+     inside .sc-stage and takes the window along with it; top left, against the
      legend's bottom left. Tied to the map being what the stage is showing as
      well as to the tracts, like the legend below it: a photograph takes the
      stage at the chapter turn, a screen or more before the cue that switches
      the tracts off, and the title cannot be left lying over it in between. */
-  .map-title { position: absolute; left: 2vh; top: 2vh; z-index: 7;
+  .sc-map-title { position: absolute; left: 2vh; top: 2vh; z-index: 7;
                opacity: 0; transition: opacity .5s ease; pointer-events: none; }
-  body.on-map.tracts-on .map-title { opacity: 1; }
+  body.sc-on-map.sc-tracts-on .sc-map-title { opacity: 1; }
   /* The two decades sit in the same grid cell so one can cross into the other
      on the map's own clock, without the key under them moving. */
-  .map-title-heads { display: grid; margin: 0 0 .8rem; }
-  .map-title-head { grid-area: 1 / 1; margin: 0;
+  .sc-map-title-heads { display: grid; margin: 0 0 .8rem; }
+  .sc-map-title-head { grid-area: 1 / 1; margin: 0;
                     font-family: var(--font-heading); font-weight: 700;
                     font-size: clamp(18px, 2vw, 26px); line-height: 1.15;
                     color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.6);
                     opacity: 0; transition: opacity .6s ease; }
-  body.decade-2000s .map-title-head--2000s,
-  body.decade-2010s .map-title-head--2010s { opacity: 1; }
+  body.sc-decade-2000s .sc-map-title-head--2000s,
+  body.sc-decade-2010s .sc-map-title-head--2010s { opacity: 1; }
 
   /* ---- the copy rail ----
      No z-index of its own: the montage chapter's cards have to reach above the
      clip that covers the screen, and they can only do that while the rail is not
      a stacking context. Its ordinary copy is unpositioned, so that still leaves
      it passing behind the stage. */
-  .rail { padding: 0 6vw 0 5vw; position: relative; }
+  .sc-rail { padding: 0 6vw 0 5vw; position: relative; }
 
-  .masthead { padding-top: 20vh; margin-bottom: 72vh; }
+  .sc-masthead { padding-top: 20vh; margin-bottom: 72vh; }
   /* Byline markup mirrors the live site's .entry-meta / .byline / .author vcard
      classes so the theme's own styles apply once embedded. When the parent
      snippet exists it relays real postMeta and overrides this. */
@@ -241,47 +241,47 @@
      normal article gap and the reader is carried by the sentences, not by a
      screen of scroll between each one. The stage changes under continuous copy.
      Scroll gaps are left to the card chapters, which need the room: see
-     --screen-gap and .card. */
-  .para { font-size: var(--copy); line-height: 1.75;
+     --screen-gap and .sc-card. */
+  .sc-para { font-size: var(--copy); line-height: 1.75;
           max-width: 34em; margin: 0 0 1.5em; }
   /* The piece keeps a tail rather than ending one paragraph break after its
      last line. */
-  .para:last-child { margin-bottom: 55vh; }
+  .sc-para:last-child { margin-bottom: 55vh; }
 
   /* The one gap in the rail that is not a card's: the run of empty rail a
      full-screen chapter needs on either side of it. */
-  .cue.screen-turn { margin-top: var(--screen-gap); }
+  .sc-cue.sc-screen-turn { margin-top: var(--screen-gap); }
   /* Section subhead, after Signal's p.jw-item-sub: condensed bold, and it sits
      tight above its own copy rather than taking a full scroll gap. */
-  .section-head { font-family: var(--font-heading); font-weight: 700;
+  .sc-section-head { font-family: var(--font-heading); font-weight: 700;
                   font-size: clamp(24px, 2.6vw, 34px); line-height: 1.15;
                   margin: 0 0 1.3rem; }
-  /* An image set into the copy column itself, as opposed to a .plate on the
+  /* An image set into the copy column itself, as opposed to a .sc-plate on the
      stage. It takes the paragraph measure so its edges line up with the text,
      and width/height on the <img> reserve its space before it loads. It sits in
      the copy at an article's rhythm too, with a little more air than a paragraph
      break so it reads as a figure and not as an interruption. */
-  .rail-figure { margin: 2.6em 0 2.8em; max-width: 34em; }
+  .sc-rail-figure { margin: 2.6em 0 2.8em; max-width: 34em; }
   /* One that sits in copy crossing a white sheet rather than in the rail's own
-     column takes .plain with it, which is a later rule and so is what decides
+     column takes .sc-plain with it, which is a later rule and so is what decides
      where it starts and how wide it is: the window's width, with padding that
      holds the picture to the same measure as the copy above it, and the raised
      level that keeps it over the sheet. All this leaves it is the air around
      it. */
-  .rail-figure img { display: block; width: 100%; height: auto; }
+  .sc-rail-figure img { display: block; width: 100%; height: auto; }
   /* Two of them side by side inside the column, each half the measure with a
      gutter between. They hang from the top of the row rather than being
      centred in it, the same reason a sheet's pair does: the captions are
      rarely the same depth, and from the top the two pictures line up and so do
      the captions under them. The wrapper carries the air, so neither figure
      adds its own. */
-  .rail-figures { display: grid; grid-template-columns: 1fr 1fr;
+  .sc-rail-figures { display: grid; grid-template-columns: 1fr 1fr;
                   gap: 0 1.3rem; align-items: start; margin: 2.6em 0 2.8em; }
-  .rail-figures .rail-figure { margin: 0; max-width: none; }
+  .sc-rail-figures .sc-rail-figure { margin: 0; max-width: none; }
 
   /* The same line a plate's caption is set in, at the paragraph measure the
      figure already has. */
-  .rail-figure figcaption { margin-top: .8rem; font-size: 14px; line-height: 1.5;
+  .sc-rail-figure figcaption { margin-top: .8rem; font-size: 14px; line-height: 1.5;
                             color: var(--gray); }
 
   /* ---- the montage chapter ----
@@ -289,17 +289,17 @@
      the copy rides over it on cards. The clip is a fixed layer rather than a
      plate because it has to cover the copy column too, so it sits above the
      stage at 3 — 4 while it is the sheet arriving — and the copy above that
-     at 5. It is one of the screens below: see .screen. */
-  .montage { position: fixed; inset: 0; z-index: 3; background: var(--navy);
+     at 5. It is one of the screens below: see .sc-screen. */
+  .sc-montage { position: fixed; inset: 0; z-index: 3; background: var(--navy);
              opacity: 0; transition: opacity .8s ease; pointer-events: none; }
-  .montage.is-visible { opacity: 1; }
-  .montage video { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .sc-montage.sc-is-visible { opacity: 1; }
+  .sc-montage video { display: block; width: 100%; height: 100%; object-fit: cover; }
 
   /* Navy at 84%, so the copy holds over any frame of the clip — and so the cards
      at either end of the chapter still read while the screen is mid-crossfade,
      over the map or a photograph. They scroll 1:1 like the paragraphs in the
      rail; the clip behind them is the only thing moving on its own. */
-  .card { position: relative; z-index: 5; max-width: 30em;
+  .sc-card { position: relative; z-index: 5; max-width: 30em;
           margin: 0 0 38vh; padding: 1.4rem 1.6rem;
           background: rgba(26,27,46,.84); box-shadow: var(--card-shadow);
           color: #fff; font-size: var(--copy); line-height: 1.75; }
@@ -311,9 +311,9 @@
      crossfade. Copy crosses it, then it is empty, then the photographs come and
      go on it one beat at a time. It is white because what it opens onto is the
      sheet the copy column is already on. */
-  .screen { position: fixed; inset: 0; z-index: 3; background: #fff;
+  .sc-screen { position: fixed; inset: 0; z-index: 3; background: #fff;
             opacity: 0; transition: opacity .8s ease; pointer-events: none; }
-  .screen.is-visible { opacity: 1; }
+  .sc-screen.sc-is-visible { opacity: 1; }
 
   /* The photographs on it. A sheet can hold more than one pair, so a pair is a
      grid of its own laid over the sheet rather than the sheet being the grid:
@@ -327,27 +327,27 @@
      taller than one of a single line, and centring each in its own half would
      set the pictures at different heights on the screen. From the top, the two
      pictures line up and so do the captions under them. */
-  .shot-pair { position: absolute; inset: 0;
+  .sc-shot-pair { position: absolute; inset: 0;
                display: grid; grid-template-columns: 1fr 1fr;
                align-content: center; justify-items: center; align-items: start; }
   /* Each drifts in from its own side as it fades, so which of the two came
      first is something the reader sees rather than has to notice. */
-  .shot { grid-row: 1; margin: 0;
+  .sc-shot { grid-row: 1; margin: 0;
           opacity: 0; transition: opacity .55s ease, transform .55s ease; }
-  .shot--left  { grid-column: 1; transform: translateX(-3vw); }
-  .shot--right { grid-column: 2; transform: translateX(3vw); }
+  .sc-shot--left  { grid-column: 1; transform: translateX(-3vw); }
+  .sc-shot--right { grid-column: 2; transform: translateX(3vw); }
   /* The one that comes alone is laid over the sheet the same way a pair is,
      and centred in the window rather than in anything a pair has decided the
      size of. */
-  .shot--solo  { position: absolute; inset: 0;
+  .sc-shot--solo  { position: absolute; inset: 0;
                  display: grid; place-content: center;
                  transform: translateY(5vh); }   /* and this one rises from below */
-  .shot.is-visible { opacity: 1; transform: none; }
+  .sc-shot.sc-is-visible { opacity: 1; transform: none; }
   /* Having risen into place, it carries on up the window as it goes rather
      than sinking back to where it came from. The class is put on at the beat
      that takes it off, so only a picture that has been on the screen leaves
      this way. */
-  .shot--solo.is-gone { transform: translateY(-5vh); }
+  .sc-shot--solo.sc-is-gone { transform: translateY(-5vh); }
   /* Sized by height, which keeps them the same size on the screen
      whatever shape they were taken in, and leaves the figure as wide as the
      picture. That width is known before the file arrives: each picture carries
@@ -358,16 +358,16 @@
      a height and then held to a width is squashed into it, since the height it
      was told to take stays put. With width and height both free, the picture
      takes whichever of the two bounds it meets first and keeps its shape. */
-  .shot img { display: block; width: auto; height: auto;
+  .sc-shot img { display: block; width: auto; height: auto;
               max-height: 66vh; max-width: 38vw; }
   /* The one that comes alone has the window to itself, so it is given more of
      it than either half of a pair can take. */
-  .shot--solo img { max-height: 72vh; max-width: 62vw; }
+  .sc-shot--solo img { max-height: 72vh; max-width: 62vw; }
   /* The caption takes the measure of the picture above it. Zero wide so that
      its own longest line has no say in how wide the figure is — the picture
      decides that — and then the full width of whatever the figure turns out
      to be. */
-  .shot figcaption { width: 0; min-width: 100%;
+  .sc-shot figcaption { width: 0; min-width: 100%;
                      margin-top: .9rem; font-size: 14px; line-height: 1.5;
                      color: var(--gray); }
 
@@ -377,7 +377,7 @@
      width; its column is then centred in that by padding rather than by a
      measure, so the text lands in the middle of the screen and not of the
      track it is still in. */
-  .plain { position: relative; z-index: 5; max-width: none; box-sizing: border-box;
+  .sc-plain { position: relative; z-index: 5; max-width: none; box-sizing: border-box;
            width: var(--win); margin-left: calc(-0.55 * var(--win) - 5vw);
            padding-inline: max(7vw, calc(var(--win) / 2 - 17 * var(--copy))); }
 
@@ -385,26 +385,26 @@
      by an empty cue, and the gap above it is how long the beat before it lasts.
      The last one is taller: its own height is the white the sheet holds after
      the last photograph has gone, before it lifts on the map. */
-  .hold { height: 10vh; margin-top: 110vh; }
+  .sc-hold { height: 10vh; margin-top: 110vh; }
   /* The first beat of a sequence comes in on a shorter gap than --screen-gap,
      which is what a cue after a chapter turn otherwise takes: the white the
      sheet arrives on is the beat before it, and a screen and a half of blank
      rail on top of that leaves the reader scrolling through nothing. This is
      a little under a window, so the first picture is the next thing to happen
      once the sheet has gone white. */
-  .cue.hold--first { margin-top: 90vh; }
+  .sc-cue.sc-hold--first { margin-top: 90vh; }
   /* The last beat of a sheet: the white it holds before it lifts. Short,
      because what comes before it is the end of a run of copy rather than a
      photograph needing room to be looked at — the white is a breath, not a
      beat of its own, and the scroll it would otherwise take is scroll with
      nothing on the screen at all. */
-  .hold--last { height: 25vh; margin-top: 35vh; }
+  .sc-hold--last { height: 25vh; margin-top: 35vh; }
   /* A beat only the phone has: there a stacked pair leaves a half at a time,
      so the sheet holds the upper one alone before it goes. Side by side the
      pair leaves together and there is nothing here to wait for — no height,
      no gap, and the state it asks for is the state already up, so a reader on
      a wide screen passes through it without it costing them a pixel. */
-  .hold--out { height: 0; margin-top: 0; }
+  .sc-hold--out { height: 0; margin-top: 0; }
   /* The beat that empties the sheet. Nothing is on it: the photographs before
      it are taken off here, and the copy below has not arrived, so the whole of
      its job is to be the gap between them. It keeps a hold's own height rather
@@ -412,7 +412,7 @@
      the reader can scroll straight through without it ever being read, and
      the photographs then wait for the copy to take them off, which is the
      thing this beat exists to stop. */
-  .hold--clear { margin-top: 80vh; }
+  .sc-hold--clear { margin-top: 80vh; }
   /* Copy that comes up onto a sheet the photographs have just left. The gap is
      what keeps it off the window until they have gone. A beat is read when its
      own middle crosses the line at 60vh, not its top — scrollama sizes the
@@ -422,14 +422,14 @@
      and 150vh below it coming the other way, by which time the fade is long
      over either way. The copy and the pictures are never on a sheet
      together. */
-  .cue.rise { margin-top: 95vh; }
+  .sc-cue.sc-rise { margin-top: 95vh; }
   /* Copy read one line at a time, over a stage that is doing the arguing. Each
      paragraph comes up the window on its own and is off the top before the
      next arrives — at the reading line the one above it is a tenth of a screen
      past the top — so the map is never asked to push in, or change decade,
      behind a line that is still being read. The last of a run keeps the gap:
      what follows it is a chapter turn, which wants the room anyway. */
-  .cue.alone { margin-bottom: 75vh; }
+  .sc-cue.sc-alone { margin-bottom: 75vh; }
   /* A cue read at the middle of the window rather than at the line the rest of
      the piece is read at. A step is read when its own middle crosses 60vh, so
      a box padded underneath has its middle below its text by half that
@@ -437,13 +437,13 @@
      padding is taken back out of the gap below, so the shift costs no rail and
      nothing after it moves. The size of the text does not come into it — the
      offset is half the padding whatever the copy turns out to be. */
-  .cue.read--middle { padding-bottom: 20vh; }
-  .cue.read--middle.alone { margin-bottom: 55vh; }
+  .sc-cue.sc-read--middle { padding-bottom: 20vh; }
+  .sc-cue.sc-read--middle.sc-alone { margin-bottom: 55vh; }
 
   /* The chapter's title arrives on a card as well, keeping the condensed face of
      the other section heads. Its room above is --screen-gap, by way of
-     .screen-turn, which the chapter's first cue picks up for being one. */
-  .section-head.card { margin-bottom: 34vh;
+     .sc-screen-turn, which the chapter's first cue picks up for being one. */
+  .sc-section-head.sc-card { margin-bottom: 34vh;
                        font-size: clamp(24px, 2.6vw, 34px); line-height: 1.2; }
   /* A section head that falls inside a chapter rather than at a turn, so it
      takes air enough above it to read as a break without the chapter stopping
@@ -452,31 +452,31 @@
      break and this need only be the rest of it. Below about 6vh the figure's
      own foot is the wider of the two and setting this smaller stops doing
      anything. */
-  .cue.section-head--break { margin-top: 8vh; }
+  .sc-cue.sc-section-head--break { margin-top: 8vh; }
 
   /* The phone's copy of the opening caption. See the markup: off a phone the
      plate carries its own and this one is not in the page. */
-  .hero-caption { display: none; }
+  .sc-hero-caption { display: none; }
 
   /* What the piece ends on, after the last line of it: the small grey line the
      byline's own credits are set in, at the measure the copy is set in — it
-     takes .plain for that, and for the raised level, since the sheet is still
+     takes .sc-plain for that, and for the raised level, since the sheet is still
      up under it. The tail a last paragraph would have had is its own now.
-     Top and foot only, and in longhand: .plain is what pulls a line out of the
+     Top and foot only, and in longhand: .sc-plain is what pulls a line out of the
      rail and across the window, and it does that with a margin-left. A margin
      shorthand here would set that back to nothing — this rule is the later of
      the two — and leave the credits sitting in the right-hand track while
      every line above them is centred on the screen. */
-  .end-credits { margin-top: 3.4rem; margin-bottom: 55vh;
+  .sc-end-credits { margin-top: 3.4rem; margin-bottom: 55vh;
                  font-size: 14px; line-height: 1.6; color: var(--gray); }
 
   /* A tail where a chapter ends the piece. Where copy follows, the gap that cue
      carries above it is longer and the two collapse to it. */
-  .card--last { margin-bottom: 55vh; }
+  .sc-card--last { margin-bottom: 55vh; }
 
   /* Unfilled figure in the copy. Loud on purpose: it must not reach publication
      unnoticed. Delete the span when the number lands. */
-  .tk { background: var(--yellow); color: var(--slate);
+  .sc-tk { background: var(--yellow); color: var(--slate);
         padding: 0 .25em; border-radius: 2px; font-weight: 700; }
   /* ---- one column: visual pinned to the top, copy running under it ---- */
   @media (max-width: 900px) {
@@ -485,7 +485,7 @@
        own height, so as a grid the stage would scroll away after the first
        screen instead of pinning. As a block its containing block is the whole
        piece, so it can hold the top of the window for all of it. */
-    .piece { display: block; }
+    .sc-piece { display: block; }
     /* The piece opens on the photograph alone, the size of the screen, and the
        screen is what it keeps: the stage is pinned from the first pixel and
        the opening rides up over it. Over the copy, so the copy passes behind
@@ -495,27 +495,27 @@
        changes after the opening is the band inside it, and only that: giving
        the box itself back its 48vh would shorten the page under the reader
        and take their place with it. */
-    .stage-col { position: sticky; top: 0; height: 100vh; z-index: 6;
+    .sc-stage-col { position: sticky; top: 0; height: 100vh; z-index: 6;
                  background: none; }
-    .stage     { background: var(--navy); }
+    .sc-stage     { background: var(--navy); }
     /* From the headline onwards the picture is a band at the top with the copy
        reading under it, which is the shape the rest of the piece is in. The
        switch is made while the white sheet covers the window, so it is never
        seen; below the band the column is empty and whatever is behind it
        shows through. */
-    body.past-masthead .stage { height: 52vh; }
+    body.sc-past-masthead .sc-stage { height: 52vh; }
     /* Nothing is cropped to fit: the picture keeps the shape it was taken in
        and is centred in the window, which is all that is on the screen. Its
        caption is in the rail instead, so it can scroll. Both classes are named
        so these beat the captioned-plate sizes further down whatever order they
-       end up in — .plate--cap img carries the same weight on its own. */
-    .plate--cap.plate--hero { padding: 0; }
-    .plate--cap.plate--hero img { max-height: 100vh; max-width: 100vw; }
-    .plate--cap.plate--hero figcaption { display: none; }
+       end up in — .sc-plate--cap img carries the same weight on its own. */
+    .sc-plate--cap.sc-plate--hero { padding: 0; }
+    .sc-plate--cap.sc-plate--hero img { max-height: 100vh; max-width: 100vw; }
+    .sc-plate--cap.sc-plate--hero figcaption { display: none; }
     /* Except where something is meant to be over the stage: a white sheet,
        which covers the window whole. */
-    body.on-sheet .stage-col { z-index: 2; }
-    .rail { padding: 0 7vw; }
+    body.sc-on-sheet .sc-stage-col { z-index: 2; }
+    .sc-rail { padding: 0 7vw; }
     /* The caption first and the headline after it, each on its own white, each
        crossing the picture on its own — the caption is gone off the top before
        the headline is up from the foot, with the photograph alone on the
@@ -527,21 +527,21 @@
        padding is given back by the negative margin and taken again as the
        panel's own. Raised over the stage, which everything else in the rail
        passes behind. */
-    .hero-caption { display: block; position: relative; z-index: 7;
+    .sc-hero-caption { display: block; position: relative; z-index: 7;
                     background: #fff; margin: 0 -7vw 110vh; padding: .8rem 7vw;
                     font-size: 13px; line-height: 1.5; color: var(--gray); }
-    .masthead { position: relative; z-index: 7; background: #fff;
+    .sc-masthead { position: relative; z-index: 7; background: #fff;
                 margin: 0 -7vw 12vh; padding: 3vh 7vw 4vh; }
     /* The intro copy takes the ordinary turn's gap here, which it did not have
        to when the photograph scrolled away with the headline and left white
        behind it. The photograph stays now, so the copy has to wait out the
        sheet coming up over it rather than arrive on top of a picture.
-       — see .cue.screen-turn, which the first of it picks up for being one. */
-    .para { max-width: none; }
-    .card { max-width: none; }
+       — see .sc-cue.sc-screen-turn, which the first of it picks up for being one. */
+    .sc-para { max-width: none; }
+    .sc-card { max-width: none; }
     /* One column, so the rail already starts at the left edge: only its own
        padding has to be given back. */
-    .plain { margin-left: -7vw; padding-inline: 7vw; }
+    .sc-plain { margin-left: -7vw; padding-inline: 7vw; }
     /* Two pictures side by side on a phone are narrow, so each takes nearly
        all of its half — the width is what limits them here, not the height —
        and the caption sets smaller under it. */
@@ -550,17 +550,17 @@
        rather than the picture's: at this size the picture's own measure is
        narrow enough to run a caption to five lines, which the stage has no
        room for. */
-    .plate--cap { grid-template-columns: minmax(0, 1fr); justify-items: center; }
-    .plate--cap img { max-height: 36vh; max-width: 86vw; }
-    .plate--cap--small img { max-height: 32vh; }
-    .plate--cap figcaption { width: auto; min-width: 0; justify-self: stretch;
+    .sc-plate--cap { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+    .sc-plate--cap img { max-height: 36vh; max-width: 86vw; }
+    .sc-plate--cap--small img { max-height: 32vh; }
+    .sc-plate--cap figcaption { width: auto; min-width: 0; justify-self: stretch;
                              font-size: 13px; }
     /* A photograph on the pinned band is a panel over the copy rather than a
        page of its own, so it sits on the stage's navy and its caption is set
        in a white box under it. The opening photograph is not one of these: it
        is the top of the page, with the headline under it on the same white. */
-    .plate--cap:not(.plate--hero) { background: var(--navy); }
-    .plate--cap:not(.plate--hero) figcaption { background: #fff;
+    .sc-plate--cap:not(.sc-plate--hero) { background: var(--navy); }
+    .sc-plate--cap:not(.sc-plate--hero) figcaption { background: #fff;
                                                padding: .5rem .7rem;
                                                margin-top: .7rem; }
     /* Side by side on a phone leaves two postage stamps, so a pair stacks: a
@@ -570,97 +570,97 @@
        comes alone is out of the row, so none of this reaches it. */
     /* Two postage stamps again on a phone, so the pair in the column stacks
        as the pair on a sheet does. */
-    .rail-figures { grid-template-columns: minmax(0, 1fr); row-gap: 3vh; }
+    .sc-rail-figures { grid-template-columns: minmax(0, 1fr); row-gap: 3vh; }
 
-    .shot-pair { grid-template-columns: minmax(0, 1fr);
+    .sc-shot-pair { grid-template-columns: minmax(0, 1fr);
                  justify-items: stretch; row-gap: 3vh; padding-inline: 7vw; }
-    .shot--left  { grid-row: 1; grid-column: 1; }
-    .shot--right { grid-row: 2; grid-column: 1; }
+    .sc-shot--left  { grid-row: 1; grid-column: 1; }
+    .sc-shot--right { grid-row: 2; grid-column: 1; }
     /* The first picture of a sequence comes up while the copy before it is
        still going off the top, rather than waiting out a screen of white after
        it: stacked, it arrives at the foot of the window, which is the other
        end of it from the line still leaving. The copy fades as it goes — see
-       body.shots-up — so the two cross rather than collide. */
-    .cue.hold--meets { margin-top: 45vh; }
+       body.sc-shots-up — so the two cross rather than collide. */
+    .sc-cue.sc-hold--meets { margin-top: 45vh; }
     /* Stacked, the second half joins the first a little sooner than a beat of
        its own would take: the two belong to one picture of the place, and a
        screen and a bit of scroll between them reads as two separate beats
        rather than one arriving after the other. */
-    .cue.hold--joins { margin-top: 75vh; }
+    .sc-cue.sc-hold--joins { margin-top: 75vh; }
     /* The lower half goes first, and the sheet holds the upper one for a beat
        on its own. */
-    .cue.hold--out { height: 10vh; margin-top: 60vh; }
+    .sc-cue.sc-hold--out { height: 10vh; margin-top: 60vh; }
     /* Then the copy comes up from the foot of the window as that last half
        fades off it: short enough that the first line is at the bottom of the
        screen at the moment the picture is told to go, so the one rises as the
        other leaves rather than after it. Off a phone they do not overlap at
-       all — see .cue.rise, which keeps the copy a screen clear. */
-    .cue.rise { margin-top: 30vh; }
-    .shot img { max-height: 32vh; max-width: 86vw; margin-inline: auto; }
-    .shot--solo img { max-height: 40vh; max-width: 86vw; }
-    .shot figcaption { width: auto; min-width: 0; font-size: 13px; }
+       all — see .sc-cue.sc-rise, which keeps the copy a screen clear. */
+    .sc-cue.sc-rise { margin-top: 30vh; }
+    .sc-shot img { max-height: 32vh; max-width: 86vw; margin-inline: auto; }
+    .sc-shot--solo img { max-height: 40vh; max-width: 86vw; }
+    .sc-shot figcaption { width: auto; min-width: 0; font-size: 13px; }
     .entry-title { font-size: clamp(30px, 8vw, 42px); }
 
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .closure-box, .pin-dot, .pin-label, .plate,
-    .montage, .screen, .shot, .map-title-head { transition: none; }   /* hard-cut, no crossfade */
-    .shot--left, .shot--right,
-    .shot--solo, .shot--solo.is-gone { transform: none; }   /* fade in place */
-    body.closures-on .closure-box { transition-delay: 0ms; }
-    .pin-dot, body.pins-on .pin-dot { transform: none; }
+    .sc-closure-box, .sc-pin-dot, .sc-pin-label, .sc-plate,
+    .sc-montage, .sc-screen, .sc-shot, .sc-map-title-head { transition: none; }   /* hard-cut, no crossfade */
+    .sc-shot--left, .sc-shot--right,
+    .sc-shot--solo, .sc-shot--solo.sc-is-gone { transform: none; }   /* fade in place */
+    body.sc-closures-on .sc-closure-box { transition-delay: 0ms; }
+    .sc-pin-dot, body.sc-pins-on .sc-pin-dot { transform: none; }
   }
 </style>
 </head>
 <body>
 
-<div class="piece">
+<div class="sc-piece">
 
   <!-- LEFT TRACK: pinned visual. The opening photograph, then the map. -->
-  <div class="stage-col">
-    <div class="stage">
-      <div id="map"></div>
+  <div class="sc-stage-col">
+    <div class="sc-stage">
+      <div id="sc-map"></div>
 
       <!-- Visible from the start, so the map is never glimpsed before JS runs. -->
-      <figure class="plate plate--cap plate--hero is-visible" id="plate-opener">
+      <figure class="sc-plate sc-plate--cap sc-plate--hero sc-is-visible" id="sc-plate-opener">
         <img src="https://signalcleveland.org/wp-content/uploads/2026/12/FINAL-Cleveland-Closed-Schools-Population-18-scaled.jpg"
              alt="" width="2048" height="2560" loading="eager" decoding="async">
         <figcaption>A sign on the South High School building advertises the school’s final graduation in 2010.</figcaption>
       </figure>
 
-      <figure class="plate plate--cap plate--cap--small" id="plate-mcmichael">
+      <figure class="sc-plate sc-plate--cap sc-plate--cap--small" id="sc-plate-mcmichael">
         <img src="https://signalcleveland.org/wp-content/uploads/2026/12/FINAL-Cleveland-Closed-Schools-Population-10-scaled.jpg"
              alt="" width="2048" height="2560" loading="lazy" decoding="async">
         <figcaption>Kisha Clark-McMichael and Harris McMichael in front of the vacant Robert Fulton Elementary School, the tallest building in their neighborhood.</figcaption>
       </figure>
 
-      <figure class="plate plate--cap" id="plate-fivepoints">
+      <figure class="sc-plate sc-plate--cap" id="sc-plate-fivepoints">
         <img src="https://signalcleveland.org/wp-content/uploads/2026/12/FINAL-Cleveland-Closed-Schools-Population-8-scaled.jpg"
              alt="" width="2560" height="1707" loading="lazy" decoding="async">
         <figcaption>A view of the Five Points intersection and the recently closed Collinwood High School from St. Clair Avenue.</figcaption>
       </figure>
 
-      <figure class="plate plate--cap" id="plate-coach">
+      <figure class="sc-plate sc-plate--cap" id="sc-plate-coach">
         <img src="https://signalcleveland.org/wp-content/uploads/2026/12/FINAL-Cleveland-Closed-Schools-Population-7-scaled.jpg"
              alt="" width="2560" height="1703" loading="lazy" decoding="async">
-        <figcaption>Gregory Wheeler Jr. drives to the sites where school buildings used to be in Collinwood and Glenville. In Wheeler’s first year coaching football at Collinwood, his team had a 0-10 record, but it didn’t deter him. He’s always told his players: “It’s not about wins and losses, it’s about winning in life.”</figcaption>
+        <figcaption>Greg Wheeler Jr. drives to the sites where school buildings used to be in Collinwood and Glenville. In Wheeler’s first year coaching football at Collinwood, his team had a 0-10 record, but it didn’t deter him. He’s always told his players: “It’s not about wins and losses, it’s about winning in life.”</figcaption>
       </figure>
 
-      <div class="legend" id="legend" aria-hidden="true">
-        <p class="legend-row legend-row--old"><span class="legend-swatch"></span>Closed 2010–11</p>
-        <p class="legend-row legend-row--new"><span class="legend-swatch"></span>Closed 2026</p>
+      <div class="sc-legend" id="sc-legend" aria-hidden="true">
+        <p class="sc-legend-row sc-legend-row--old"><span class="sc-legend-swatch"></span>Closed 2010–11</p>
+        <p class="sc-legend-row sc-legend-row--new"><span class="sc-legend-swatch"></span>Closed 2026</p>
       </div>
 
-      <div class="map-title" aria-hidden="true">
-        <div class="map-title-heads">
-          <p class="map-title-head map-title-head--2000s">Population loss, 2000–2010</p>
-          <p class="map-title-head map-title-head--2010s">Population loss, 2010–2020</p>
+      <div class="sc-map-title" aria-hidden="true">
+        <div class="sc-map-title-heads">
+          <p class="sc-map-title-head sc-map-title-head--2000s">Population loss, 2000–2010</p>
+          <p class="sc-map-title-head sc-map-title-head--2010s">Population loss, 2010–2020</p>
         </div>
-        <p class="legend-row"><span class="legend-swatch swatch--high"></span>Lost 20% or more</p>
-        <p class="legend-row"><span class="legend-swatch swatch--mid"></span>Lost 10% to 20%</p>
-        <p class="legend-row"><span class="legend-swatch swatch--low"></span>Lost 0% to 10%</p>
-        <p class="legend-row"><span class="legend-swatch swatch--grew"></span>Grew</p>
+        <p class="sc-legend-row"><span class="sc-legend-swatch sc-swatch--high"></span>Lost 20% or more</p>
+        <p class="sc-legend-row"><span class="sc-legend-swatch sc-swatch--mid"></span>Lost 10% to 20%</p>
+        <p class="sc-legend-row"><span class="sc-legend-swatch sc-swatch--low"></span>Lost 0% to 10%</p>
+        <p class="sc-legend-row"><span class="sc-legend-swatch sc-swatch--grew"></span>Grew</p>
       </div>
     </div>
   </div>
@@ -673,16 +673,16 @@
        only where they are wanted, and switched off again by the first cue that
        is done with them: data-shot on the sheets, and data-pins = on | off for
        the two labelled schools. -->
-  <div class="rail">
+  <div class="sc-rail">
 
     <!-- The opening photograph's caption again, for the phone, where the
          picture holds the whole screen and the caption rides up over it
          instead of sitting under it. Exactly one of the two is ever in the
          page: this one is display:none off a phone, the plate's own is
          display:none on one. If the wording changes, it changes twice. -->
-    <p class="hero-caption">A sign on the South High School building advertises the school’s final graduation in 2010.</p>
+    <p class="sc-hero-caption">A sign on the South High School building advertises the school’s final graduation in 2010.</p>
 
-    <header class="cue masthead" data-view="city" data-squares="off" data-tracts="off" data-screen="track" data-plate="opener">
+    <header class="sc-cue sc-masthead" data-view="city" data-squares="off" data-tracts="off" data-screen="track" data-plate="opener">
       <h1 class="entry-title">How closing a school changes a community</h1>
       <p class="entry-subhead">Old buildings, faded bricks and the fallout of a school closure</p>
       <div class="entry-byline">
@@ -709,21 +709,21 @@
          photograph for the map — covered, rather than crossfading in front of
          the reader as the headline leaves — and where the squares wait until
          the sheet has lifted. -->
-    <p class="cue para plain lead" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="opener" data-shot="none">Audubon Junior High School looms just beyond the sprawling green fields and basketball courts at Luke Easter Park.</p>
+    <p class="sc-cue sc-para sc-plain sc-lead" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="opener" data-shot="none">Audubon Junior High School looms just beyond the sprawling green fields and basketball courts at Luke Easter Park.</p>
 
-    <p class="cue para plain" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="opener" data-shot="none">All summer long, the park hosts family reunions, barbecues, roller skating parties and lemonade stands. And Audubon, long vacant, slowly falls apart in the background. Neighbors say they shudder to think what it looks like inside.</p>
+    <p class="sc-cue sc-para sc-plain" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="opener" data-shot="none">All summer long, the park hosts family reunions, barbecues, roller skating parties and lemonade stands. And Audubon, long vacant, slowly falls apart in the background. Neighbors say they shudder to think what it looks like inside.</p>
 
-    <p class="cue para plain" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="opener" data-shot="none">It has sat in limbo since it closed in 2010. That year, Cleveland began a wave of closures that shuttered 21 schools by 2011. All but one were east of the Cuyahoga River.</p>
+    <p class="sc-cue sc-para sc-plain" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="opener" data-shot="none">It has sat in limbo since it closed in 2010. That year, Cleveland began a wave of closures that shuttered 21 schools by 2011. All but one were east of the Cuyahoga River.</p>
 
-    <p class="cue para plain" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="opener" data-shot="none">This summer — after the school board closed another 18 schools, mostly on the East Side — we decided to look back at the aftermath of those earlier choices. We wanted to know: What changed in those neighborhoods after their schools closed?</p>
+    <p class="sc-cue sc-para sc-plain" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="opener" data-shot="none">This summer — after the school board closed another 18 schools, mostly on the East Side — we decided to look back at the aftermath of those earlier choices. We wanted to know: What changed in those neighborhoods after their schools closed?</p>
 
     <!-- The photographs have no copy to read, so each beat of them is an empty
          cue, and the gap above one is how long the beat before it holds. -->
-    <div class="cue hold hold--meets" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="opener" data-shot="left" aria-hidden="true"></div>
+    <div class="sc-cue sc-hold sc-hold--meets" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="opener" data-shot="left" aria-hidden="true"></div>
 
-    <div class="cue hold hold--joins" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="opener" data-shot="pair" aria-hidden="true"></div>
+    <div class="sc-cue sc-hold sc-hold--joins" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="opener" data-shot="pair" aria-hidden="true"></div>
 
-    <div class="cue hold hold--out" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="opener" data-shot="pair-out" aria-hidden="true"></div>
+    <div class="sc-cue sc-hold sc-hold--out" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="opener" data-shot="pair-out" aria-hidden="true"></div>
 
     <!-- The sheet empties, and only then does the copy come back onto it: the
          beat below takes the pair off, and .rise holds the first line off the
@@ -731,41 +731,41 @@
          the white it crosses is the white the column is on anyway — so the
          photographs and the reading are one run, and the stage stays covered
          behind them. -->
-    <div class="cue hold hold--clear" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="opener" data-shot="none" aria-hidden="true"></div>
+    <div class="sc-cue sc-hold sc-hold--clear" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="opener" data-shot="none" aria-hidden="true"></div>
 
-    <p class="cue para plain rise" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="opener" data-shot="none">We knocked on doors, attended block club meetings, analyzed census data and reviewed property records. We spent time with about 30 neighbors who still live near these schools — and in some cases attended them as children.</p>
+    <p class="sc-cue sc-para sc-plain sc-rise" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="opener" data-shot="none">We knocked on doors, attended block club meetings, analyzed census data and reviewed property records. We spent time with about 30 neighbors who still live near these schools — and in some cases attended them as children.</p>
 
-    <p class="cue para plain" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="opener" data-shot="none">Census data shows that, after the 2010 closures, population fell steeply in the places where schools closed even as decades of declines leveled out county-wide. But numbers can’t tell the whole story.</p>
+    <p class="sc-cue sc-para sc-plain" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="opener" data-shot="none">Census data shows that, after the 2010 closures, population fell steeply in the places where schools closed even as decades of declines leveled out county-wide. But numbers can’t tell the whole story.</p>
 
-    <p class="cue para plain" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="opener" data-shot="none">The people who stayed can.</p>
+    <p class="sc-cue sc-para sc-plain" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="opener" data-shot="none">The people who stayed can.</p>
 
-    <p class="cue para plain" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="opener" data-shot="none">They told us these buildings attracted vandalism, theft and illegal dumping. And they pointed to them as evidence that people with power didn’t care about their neighborhoods.</p>
+    <p class="sc-cue sc-para sc-plain" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="opener" data-shot="none">They told us these buildings attracted vandalism, theft and illegal dumping. And they pointed to them as evidence that people with power didn’t care about their neighborhoods.</p>
 
-    <div class="cue hold hold--meets" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="opener" data-shot="two-left" aria-hidden="true"></div>
+    <div class="sc-cue sc-hold sc-hold--meets" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="opener" data-shot="two-left" aria-hidden="true"></div>
 
-    <div class="cue hold hold--joins" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="opener" data-shot="two-pair" aria-hidden="true"></div>
+    <div class="sc-cue sc-hold sc-hold--joins" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="opener" data-shot="two-pair" aria-hidden="true"></div>
 
-    <div class="cue hold hold--out" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="opener" data-shot="two-pair-out" aria-hidden="true"></div>
+    <div class="sc-cue sc-hold sc-hold--out" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="opener" data-shot="two-pair-out" aria-hidden="true"></div>
 
     <!-- The pair goes and the copy comes onto the white it leaves, the same
          beats as above. -->
-    <div class="cue hold hold--clear" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="opener" data-shot="none" aria-hidden="true"></div>
+    <div class="sc-cue sc-hold sc-hold--clear" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="opener" data-shot="none" aria-hidden="true"></div>
 
-    <p class="cue para plain rise" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="opener" data-shot="none">Down the block from Audubon, Clarice Washington pushed aside the wire gate she uses to keep groundhogs out and invited us onto her porch. White yucca blossoms stood out in the front garden.</p>
+    <p class="sc-cue sc-para sc-plain sc-rise" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="opener" data-shot="none">Down the block from Audubon, Clarice Washington pushed aside the wire gate she uses to keep groundhogs out and invited us onto her porch. White yucca blossoms stood out in the front garden.</p>
 
-    <p class="cue para plain" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="opener" data-shot="none">She’s lived in the house for nearly 40 years. Audubon sits up the block, and another vacant school, Mt. Auburn Elementary, stands right across the street. She long ago gave up on either building being used again.</p>
+    <p class="sc-cue sc-para sc-plain" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="opener" data-shot="none">She’s lived in the house for nearly 40 years. Audubon sits up the block, and another vacant school, Mt. Auburn Elementary, stands right across the street. She long ago gave up on either building being used again.</p>
 
-    <p class="cue para plain" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="opener" data-shot="none">This time, the city and district say they’re taking a different approach to the buildings left behind. One meant to leave fewer empty and in disrepair.</p>
+    <p class="sc-cue sc-para sc-plain" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="opener" data-shot="none">This time, the city and district say they’re taking a different approach to the buildings left behind. One meant to leave fewer empty and in disrepair.</p>
 
-    <p class="cue para plain" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="opener" data-shot="none">But, when we asked people about their schools, they just didn’t talk about the buildings.</p>
+    <p class="sc-cue sc-para sc-plain" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="opener" data-shot="none">But, when we asked people about their schools, they just didn’t talk about the buildings.</p>
 
-    <p class="cue para plain" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="opener" data-shot="none">Block club members recounted the basketball legends who used to play pickup in the parking lot. One grandmother showed us pictures of the teacher who saw potential in the little girls who kept getting into fights.</p>
+    <p class="sc-cue sc-para sc-plain" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="opener" data-shot="none">Block club members recounted the basketball legends who used to play pickup in the parking lot. One grandmother showed us pictures of the teacher who saw potential in the little girls who kept getting into fights.</p>
 
-    <p class="cue para plain" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="opener" data-shot="none">Doreen Bickerstaff grew up down the street from East High and graduated in 1978. As she and her neighbors reminisced, one of them began to sing the fight song. “To your standards we’ll be ever true; loyal gold and royal blue.”</p>
+    <p class="sc-cue sc-para sc-plain" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="opener" data-shot="none">Doreen Bickerstaff grew up down the street from East High and graduated in 1978. As she and her neighbors reminisced, one of them began to sing the fight song. “To your standards we’ll be ever true; loyal gold and royal blue.”</p>
 
-    <p class="cue para plain" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="opener" data-shot="none">“As kids, we felt safe, loved and that sense of community,” she said. “The school was the anchor.”</p>
+    <p class="sc-cue sc-para sc-plain" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="opener" data-shot="none">“As kids, we felt safe, loved and that sense of community,” she said. “The school was the anchor.”</p>
 
-    <figure class="rail-figure plain">
+    <figure class="sc-rail-figure sc-plain">
       <img src="https://signalcleveland.org/wp-content/uploads/2026/12/FINAL-Cleveland-Closed-Schools-Population-6-scaled.jpg"
            alt="" width="2560" height="1707" loading="lazy" decoding="async">
       <figcaption>Doreen Bickerstaff flips through the yearbook from her senior year, 1978, at East High School.</figcaption>
@@ -774,7 +774,7 @@
     <!-- The white the sheet lifts on, and the beat the stage settles on
          Wheeler's photograph behind it, so the lift has something to reveal
          rather than a crossfade to run in front of the reader. -->
-    <div class="cue hold hold--last" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="coach" data-shot="none" aria-hidden="true"></div>
+    <div class="sc-cue sc-hold sc-hold--last" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="coach" data-shot="none" aria-hidden="true"></div>
 
     <!-- Out of the sheet and back into the two tracks. The head takes the
          ordinary turn rather than crossing the lift: --screen-gap holds it
@@ -782,13 +782,13 @@
          before the first word of the chapter is on the page. The squares stay
          off through it: the map is covered until the chapter below hands the
          stage back to it. -->
-    <h2 class="cue section-head" data-view="city" data-squares="off" data-tracts="off" data-screen="track" data-plate="coach">A closed school: The chicken or the egg?</h2>
+    <h2 class="sc-cue sc-section-head" data-view="city" data-squares="off" data-tracts="off" data-screen="track" data-plate="coach">A closed school: The chicken or the egg?</h2>
 
-    <p class="cue para" data-view="city" data-squares="off" data-tracts="off" data-screen="track" data-plate="coach">Greg Wheeler Jr. grew up in Glenville, just west of Eddy Road. As a teen, he rode a bus to Collinwood High School as part of court-ordered school desegregation.</p>
+    <p class="sc-cue sc-para" data-view="city" data-squares="off" data-tracts="off" data-screen="track" data-plate="coach">Greg Wheeler Jr. grew up in Glenville, just west of Eddy Road. As a teen, he rode a bus to Collinwood High School as part of court-ordered school desegregation.</p>
 
-    <p class="cue para" data-view="city" data-squares="off" data-tracts="off" data-screen="track" data-plate="coach">When he graduated in 1989, Collinwood was among the largest high schools in Ohio. It had an Olympic-size pool in the basement.</p>
+    <p class="sc-cue sc-para" data-view="city" data-squares="off" data-tracts="off" data-screen="track" data-plate="coach">When he graduated in 1989, Collinwood was among the largest high schools in Ohio. It had an Olympic-size pool in the basement.</p>
 
-    <p class="cue para" data-view="city" data-squares="off" data-tracts="off" data-screen="track" data-plate="coach">In 2012, Wheeler came back to coach football. To him, it felt like coming home.</p>
+    <p class="sc-cue sc-para" data-view="city" data-squares="off" data-tracts="off" data-screen="track" data-plate="coach">In 2012, Wheeler came back to coach football. To him, it felt like coming home.</p>
 
     <!-- The map is got ready here, under Wheeler's photograph: the camera flies
          to the east side, the squares come up and the first decade's fill with
@@ -796,19 +796,19 @@
          time the photograph goes, three paragraphs down, the map is already
          the thing it is going to be — so it is revealed rather than assembled,
          and no dot has to arrive in front of anyone. -->
-    <p class="cue para" data-view="eastside" data-squares="on" data-tracts="2000s" data-screen="track" data-plate="coach">By then, the East Side had been losing families for years. The year before he took the job, the district finished closing 21 schools. Collinwood stayed open, but nearby elementary schools didn’t.</p>
+    <p class="sc-cue sc-para" data-view="eastside" data-squares="on" data-tracts="2000s" data-screen="track" data-plate="coach">By then, the East Side had been losing families for years. The year before he took the job, the district finished closing 21 schools. Collinwood stayed open, but nearby elementary schools didn’t.</p>
 
-    <p class="cue para" data-view="eastside" data-squares="on" data-tracts="2000s" data-screen="track" data-plate="coach">In his first year, Wheeler could build a solid team from the school’s 800 students. By his last, in 2026, enrollment had shrunk to around 200, and it was difficult to field a full team.</p>
+    <p class="sc-cue sc-para" data-view="eastside" data-squares="on" data-tracts="2000s" data-screen="track" data-plate="coach">In his first year, Wheeler could build a solid team from the school’s 800 students. By his last, in 2026, enrollment had shrunk to around 200, and it was difficult to field a full team.</p>
 
-    <p class="cue para" data-view="eastside" data-squares="on" data-tracts="2000s" data-screen="track" data-plate="coach">Wheeler knew some schools had to close. But he keeps coming back to a chicken-and-egg question. When a neighborhood loses enough families, it can lose its schools. Once the schools close, does that give more families a reason to leave?</p>
+    <p class="sc-cue sc-para" data-view="eastside" data-squares="on" data-tracts="2000s" data-screen="track" data-plate="coach">Wheeler knew some schools had to close. But he keeps coming back to a chicken-and-egg question. When a neighborhood loses enough families, it can lose its schools. Once the schools close, does that give more families a reason to leave?</p>
 
-    <p class="cue para" data-view="eastside" data-squares="on" data-tracts="2000s" data-screen="track" data-plate="coach">He’d watched closures, open enrollment and specialty schools disrupt the path that had kept families rooted from kindergarten through high school. He could see changes outside the school, too. Jobs disappeared. Grocery stores closed. So did the YMCA.</p>
+    <p class="sc-cue sc-para" data-view="eastside" data-squares="on" data-tracts="2000s" data-screen="track" data-plate="coach">He’d watched closures, open enrollment and specialty schools disrupt the path that had kept families rooted from kindergarten through high school. He could see changes outside the school, too. Jobs disappeared. Grocery stores closed. So did the YMCA.</p>
 
     <!-- The last thing he says is where the photograph gives the stage back,
          and what it gives back is the finished map. Then the line goes, and the
          map holds the window on its own before the chapter below asks anything
          else of it. -->
-    <p class="cue para alone read--middle" data-view="eastside" data-squares="on" data-screen="track" data-plate="map" data-tracts="2000s">“That’s how you can tell the population loss,” he said. “Because as the population left, these things, they folded up, and there was nothing left to replace them.”</p>
+    <p class="sc-cue sc-para sc-alone sc-read--middle" data-view="eastside" data-squares="on" data-screen="track" data-plate="map" data-tracts="2000s">“That’s how you can tell the population loss,” he said. “Because as the population left, these things, they folded up, and there was nothing left to replace them.”</p>
 
     <!-- The data chapter. Each line is read on its own screen — see .alone —
          so the map has the window to itself between them and a push or a
@@ -816,17 +816,17 @@
          it. This one asks for nothing: the map it is read on arrived whole
          under Wheeler's last line, so the reader has already been looking at
          it for a screen when the sentence about it comes up. -->
-    <p class="cue para alone" data-view="eastside" data-squares="on" data-screen="track" data-plate="map" data-tracts="2000s" data-pins="off">The neighborhoods where the 21 schools were closed were steadily losing people before 2010.</p>
+    <p class="sc-cue sc-para sc-alone" data-view="eastside" data-squares="on" data-screen="track" data-plate="map" data-tracts="2000s" data-pins="off">The neighborhoods where the 21 schools were closed were steadily losing people before 2010.</p>
 
     <!-- Further in again, onto the two schools the line names, and over to the
          decade after the closures. The pins are what say which school is
          which; they belong to this line alone and are off again below it. -->
-    <p class="cue para alone" data-view="two-schools" data-squares="on" data-screen="track" data-plate="map" data-tracts="2010s" data-pins="on">From 2010 to 2020, the census tract around Collinwood High lost 10% of its residents. In the nearby tract where Henry W. Longfellow school closed in 2010, the population fell by nearly 40%.</p>
+    <p class="sc-cue sc-para sc-alone" data-view="two-schools" data-squares="on" data-screen="track" data-plate="map" data-tracts="2010s" data-pins="on">From 2010 to 2020, the census tract around Collinwood High lost 10% of its residents. In the nearby tract where Henry W. Longfellow school closed in 2010, the population fell by nearly 40%.</p>
 
     <!-- Back out for the counts, which are everywhere rather than anywhere. -->
-    <p class="cue para alone" data-view="eastside" data-squares="on" data-screen="track" data-plate="map" data-tracts="2010s" data-pins="off">Across Cuyahoga County census tracts, population fell by an average of 17% in places where schools closed, compared with about half a percentage point in places without closures.</p>
+    <p class="sc-cue sc-para sc-alone" data-view="eastside" data-squares="on" data-screen="track" data-plate="map" data-tracts="2010s" data-pins="off">Across Cuyahoga County census tracts, population fell by an average of 17% in places where schools closed, compared with about half a percentage point in places without closures.</p>
 
-    <p class="cue para alone" data-view="eastside" data-squares="on" data-screen="track" data-plate="map" data-tracts="2010s" data-pins="off">All but one of the 2010 and 2011 closures took place in majority-Black neighborhoods. The gap narrowed looking only at majority-Black tracts. In those areas, places without closures lost around 8% of their residents.</p>
+    <p class="sc-cue sc-para sc-alone" data-view="eastside" data-squares="on" data-screen="track" data-plate="map" data-tracts="2010s" data-pins="off">All but one of the 2010 and 2011 closures took place in majority-Black neighborhoods. The gap narrowed looking only at majority-Black tracts. In those areas, places without closures lost around 8% of their residents.</p>
 
     <!-- Back out of the data and into Collinwood itself. The last line above
          keeps the window to itself, so the map is alone through the gap and
@@ -835,209 +835,209 @@
          where the montage chapter will want it, so no move is left to make at
          a turn that has a clip covering the stage anyway. Last of the chapter
          is where the clip is sent for. -->
-    <p class="cue para" data-view="city" data-squares="on" data-tracts="off" data-screen="track" data-plate="fivepoints">Collinwood shuttered this year. District officials said they couldn’t afford to keep nearly empty schools open and still give students the programs they deserved. Low birth rates and expanded school choice are driving enrollment declines across the country. In Cleveland, enrollment is projected to keep falling.</p>
+    <p class="sc-cue sc-para" data-view="city" data-squares="on" data-tracts="off" data-screen="track" data-plate="fivepoints">Collinwood shuttered this year. District officials said they couldn’t afford to keep nearly empty schools open and still give students the programs they deserved. Low birth rates and expanded school choice are driving enrollment declines across the country. In Cleveland, enrollment is projected to keep falling.</p>
 
-    <p class="cue para" data-view="city" data-squares="on" data-tracts="off" data-screen="track" data-plate="fivepoints">“Unless we figure out how to stabilize this school system,” said City Council Member Mike Polensek, who represents the area, “we cannot stabilize the city.”</p>
+    <p class="sc-cue sc-para" data-view="city" data-squares="on" data-tracts="off" data-screen="track" data-plate="fivepoints">“Unless we figure out how to stabilize this school system,” said City Council Member Mike Polensek, who represents the area, “we cannot stabilize the city.”</p>
 
-    <p class="cue para" data-view="city" data-squares="on" data-tracts="off" data-screen="track" data-plate="fivepoints">His East Side colleague, Council Member Kevin Conwell, pointed to decisions made decades earlier, as council discussed the future of Collinwood’s building in a recent meeting. The district built more schools on the East Side in the 1950s and ’60s as the Black population grew and white parents demanded separate schools, he said. In his view, the district had built too many.</p>
+    <p class="sc-cue sc-para" data-view="city" data-squares="on" data-tracts="off" data-screen="track" data-plate="fivepoints">His East Side colleague, Council Member Kevin Conwell, pointed to decisions made decades earlier, as council discussed the future of Collinwood’s building in a recent meeting. The district built more schools on the East Side in the 1950s and ’60s as the Black population grew and white parents demanded separate schools, he said. In his view, the district had built too many.</p>
 
-    <p class="cue para" data-view="city" data-squares="on" data-tracts="off" data-screen="track" data-plate="fivepoints">“How much can you take from a community?” Wheeler wondered as Collinwood’s last day approached.</p>
+    <p class="sc-cue sc-para" data-view="city" data-squares="on" data-tracts="off" data-screen="track" data-plate="fivepoints">“How much can you take from a community?” Wheeler wondered as Collinwood’s last day approached.</p>
 
-    <p class="cue para" data-view="city" data-squares="on" data-tracts="off" data-screen="track" data-plate="fivepoints">Driving down St. Clair from Five Points to his home just past Eddy Road, he can see what’s been taken. Every few blocks there’s another pocket of homes where a school once stood or now stands empty.</p>
+    <p class="sc-cue sc-para" data-view="city" data-squares="on" data-tracts="off" data-screen="track" data-plate="fivepoints">Driving down St. Clair from Five Points to his home just past Eddy Road, he can see what’s been taken. Every few blocks there’s another pocket of homes where a school once stood or now stands empty.</p>
 
-    <p class="cue para" data-view="city" data-squares="on" data-tracts="off" data-screen="track" data-plate="fivepoints">When the new school year began, Wheeler traded in his bright blue cap for the colors of a suburban district. Coaching there helps supplement what he earns at East Clark Elementary, where he works with kids who are struggling with behavior. Like so many others, he went where opportunity was.</p>
+    <p class="sc-cue sc-para" data-view="city" data-squares="on" data-tracts="off" data-screen="track" data-plate="fivepoints">When the new school year began, Wheeler traded in his bright blue cap for the colors of a suburban district. Coaching there helps supplement what he earns at East Clark Elementary, where he works with kids who are struggling with behavior. Like so many others, he went where opportunity was.</p>
 
-    <p class="cue para" data-view="city" data-squares="on" data-tracts="off" data-screen="track" data-plate="fivepoints">But he wants Cleveland’s young people to have the chance to stay, to become good parents, kind partners and neighbors willing to fight alongside him for the place he loves.</p>
+    <p class="sc-cue sc-para" data-view="city" data-squares="on" data-tracts="off" data-screen="track" data-plate="fivepoints">But he wants Cleveland’s young people to have the chance to stay, to become good parents, kind partners and neighbors willing to fight alongside him for the place he loves.</p>
 
-    <p class="cue para" data-view="city" data-squares="on" data-tracts="off" data-screen="track" data-plate="fivepoints" data-warm="montage">Looking around on his drives, he can’t blame those who feel they have no choice but to go.</p>
+    <p class="sc-cue sc-para" data-view="city" data-squares="on" data-tracts="off" data-screen="track" data-plate="fivepoints" data-warm="montage">Looking around on his drives, he can’t blame those who feel they have no choice but to go.</p>
 
     <!-- The montage chapter. Every cue in it asks for the clip, so the screen
          still turns over if the opening line is scrolled past too fast to
          register, and every one asks for the McMichaels' portrait, which
          settles onto the stage behind the clip so the chapter the clip lifts
          on is already there and nothing crossfades in front of the reader. -->
-    <h2 class="cue section-head card" data-view="city" data-squares="on" data-tracts="off" data-plate="mcmichael" data-screen="montage">Across the street, Fulton was falling apart</h2>
+    <h2 class="sc-cue sc-section-head sc-card" data-view="city" data-squares="on" data-tracts="off" data-plate="mcmichael" data-screen="montage">Across the street, Fulton was falling apart</h2>
 
-    <p class="cue card" data-view="city" data-squares="on" data-tracts="off" data-plate="mcmichael" data-screen="montage">A decade ago, a fire damaged the Mt. Pleasant home that had been in Kisha Clark-McMichael’s family for decades — the place she’d grown up.</p>
+    <p class="sc-cue sc-card" data-view="city" data-squares="on" data-tracts="off" data-plate="mcmichael" data-screen="montage">A decade ago, a fire damaged the Mt. Pleasant home that had been in Kisha Clark-McMichael’s family for decades — the place she’d grown up.</p>
 
-    <p class="cue card" data-view="city" data-squares="on" data-tracts="off" data-plate="mcmichael" data-screen="montage">She and her husband, Harris McMichael, had no insurance and a tough choice to make: find a way to rebuild or start over somewhere else?</p>
+    <p class="sc-cue sc-card" data-view="city" data-squares="on" data-tracts="off" data-plate="mcmichael" data-screen="montage">She and her husband, Harris McMichael, had no insurance and a tough choice to make: find a way to rebuild or start over somewhere else?</p>
 
-    <p class="cue card" data-view="city" data-squares="on" data-tracts="off" data-plate="mcmichael" data-screen="montage">Kisha remembers being pulled back and forth. “Tear it down, nope, fix it up, nope, tear it down.”</p>
+    <p class="sc-cue sc-card" data-view="city" data-squares="on" data-tracts="off" data-plate="mcmichael" data-screen="montage">Kisha remembers being pulled back and forth. “Tear it down, nope, fix it up, nope, tear it down.”</p>
 
-    <p class="cue card" data-view="city" data-squares="on" data-tracts="off" data-plate="mcmichael" data-screen="montage">Meanwhile, her husband, a construction worker by trade, began to pour time and money back into the house. He drew up blueprints, filed for permits and did much of the work himself.</p>
+    <p class="sc-cue sc-card" data-view="city" data-squares="on" data-tracts="off" data-plate="mcmichael" data-screen="montage">Meanwhile, her husband, a construction worker by trade, began to pour time and money back into the house. He drew up blueprints, filed for permits and did much of the work himself.</p>
 
-    <p class="cue card" data-view="city" data-squares="on" data-tracts="off" data-plate="mcmichael" data-screen="montage">Piece by piece, they put their home back together. Across the street, the vacant Fulton Elementary school was falling apart.</p>
+    <p class="sc-cue sc-card" data-view="city" data-squares="on" data-tracts="off" data-plate="mcmichael" data-screen="montage">Piece by piece, they put their home back together. Across the street, the vacant Fulton Elementary school was falling apart.</p>
 
-    <p class="cue card" data-view="city" data-squares="on" data-tracts="off" data-plate="mcmichael" data-screen="montage">By now, its roof has caved in. Its windows, where not covered in greying plywood, are broken. A tree grows from one of its gutters.</p>
+    <p class="sc-cue sc-card" data-view="city" data-squares="on" data-tracts="off" data-plate="mcmichael" data-screen="montage">By now, its roof has caved in. Its windows, where not covered in greying plywood, are broken. A tree grows from one of its gutters.</p>
 
-    <p class="cue card" data-view="city" data-squares="on" data-tracts="off" data-plate="mcmichael" data-screen="montage">As a kid, Kisha walked to the school every morning. She remembers its playground filled with kids and a report she wrote on the school’s namesake, Robert Fulton, who is credited with inventing the steamboat. Since it closed in 2010, it has sat empty. Redevelopment attempts have failed, and there is no plan or money to demolish it.</p>
+    <p class="sc-cue sc-card" data-view="city" data-squares="on" data-tracts="off" data-plate="mcmichael" data-screen="montage">As a kid, Kisha walked to the school every morning. She remembers its playground filled with kids and a report she wrote on the school’s namesake, Robert Fulton, who is credited with inventing the steamboat. Since it closed in 2010, it has sat empty. Redevelopment attempts have failed, and there is no plan or money to demolish it.</p>
 
-    <p class="cue card" data-view="city" data-squares="on" data-tracts="off" data-plate="mcmichael" data-screen="montage">The couple chose to stay in 2015. Now, the school limits their choices.</p>
+    <p class="sc-cue sc-card" data-view="city" data-squares="on" data-tracts="off" data-plate="mcmichael" data-screen="montage">The couple chose to stay in 2015. Now, the school limits their choices.</p>
 
-    <p class="cue card" data-view="city" data-squares="on" data-tracts="off" data-plate="mcmichael" data-screen="montage">“Say we wanted to rent this house out, right?” Harris said. “We put a lot of money in this house, and I can’t get what I want for it because of the neighborhood we live in.</p>
+    <p class="sc-cue sc-card" data-view="city" data-squares="on" data-tracts="off" data-plate="mcmichael" data-screen="montage">“Say we wanted to rent this house out, right?” Harris said. “We put a lot of money in this house, and I can’t get what I want for it because of the neighborhood we live in.</p>
 
-    <p class="cue card card--last" data-view="city" data-squares="on" data-tracts="off" data-plate="mcmichael" data-screen="montage">“They’re gonna be like, it’s an abandoned school across the street,” he added. “We got empty houses. It’s an abandoned apartment building there. It’s sad. If they tore this down, our value would go up.”</p>
+    <p class="sc-cue sc-card sc-card--last" data-view="city" data-squares="on" data-tracts="off" data-plate="mcmichael" data-screen="montage">“They’re gonna be like, it’s an abandoned school across the street,” he added. “We got empty houses. It’s an abandoned apartment building there. It’s sad. If they tore this down, our value would go up.”</p>
 
     <!-- The clip lifts here and the two tracks come back. The stage has been
          holding the McMichaels' portrait behind it all through the chapter
          above, so the lift is what reveals it; the first cue is the turn, and
          --screen-gap keeps this copy below the fold until the fade is done. -->
-    <p class="cue para" data-view="city" data-squares="on" data-tracts="off" data-screen="track" data-plate="mcmichael">In a quarter-mile radius around Fulton, after adjusting for inflation, the median sale price of a home dropped from around $138,000 in the decade before the school closed to around $100,000 from 2023 to 2025.</p>
+    <p class="sc-cue sc-para" data-view="city" data-squares="on" data-tracts="off" data-screen="track" data-plate="mcmichael">In a quarter-mile radius around Fulton, after adjusting for inflation, the median sale price of a home dropped from around $138,000 in the decade before the school closed to around $100,000 from 2023 to 2025.</p>
 
-    <p class="cue para" data-view="city" data-squares="on" data-tracts="off" data-screen="track" data-plate="mcmichael">Kisha doesn’t necessarily think the couple made the wrong decision after the fire.</p>
+    <p class="sc-cue sc-para" data-view="city" data-squares="on" data-tracts="off" data-screen="track" data-plate="mcmichael">Kisha doesn’t necessarily think the couple made the wrong decision after the fire.</p>
 
-    <p class="cue para" data-view="city" data-squares="on" data-tracts="off" data-screen="track" data-plate="mcmichael">“I take pride in my neighborhood,” she said. But she wishes local officials would, too.</p>
+    <p class="sc-cue sc-para" data-view="city" data-squares="on" data-tracts="off" data-screen="track" data-plate="mcmichael">“I take pride in my neighborhood,” she said. But she wishes local officials would, too.</p>
 
-    <p class="cue para" data-view="city" data-squares="on" data-tracts="off" data-screen="track" data-plate="mcmichael">Catherine Wright used to live a few doors down from the couple. When the school was open, she remembers the crossing guard at the end of the block and that it felt safe enough for even little kids to walk to the store. After it closed, “the joy and laughter of children coming up and down the street,” went quiet. She said crime that followed the school’s closure helped drive her decision to move.</p>
+    <p class="sc-cue sc-para" data-view="city" data-squares="on" data-tracts="off" data-screen="track" data-plate="mcmichael">Catherine Wright used to live a few doors down from the couple. When the school was open, she remembers the crossing guard at the end of the block and that it felt safe enough for even little kids to walk to the store. After it closed, “the joy and laughter of children coming up and down the street,” went quiet. She said crime that followed the school’s closure helped drive her decision to move.</p>
 
-    <p class="cue para" data-view="city" data-squares="on" data-tracts="off" data-screen="track" data-plate="mcmichael">Since Fulton closed, the census tract containing the school — an Oklahoma-shaped area bordered by Milverton Road and Kinsman Avenue on two sides and by East 140th and East 149th streets on the other two sides — has lost almost a third of its residents.</p>
+    <p class="sc-cue sc-para" data-view="city" data-squares="on" data-tracts="off" data-screen="track" data-plate="mcmichael">Since Fulton closed, the census tract containing the school — an Oklahoma-shaped area bordered by Milverton Road and Kinsman Avenue on two sides and by East 140th and East 149th streets on the other two sides — has lost almost a third of its residents.</p>
 
-    <p class="cue para" data-view="city" data-squares="on" data-tracts="off" data-screen="track" data-plate="mcmichael">Down at the other end of the street, yard signs dotting a vacant lot read: “Please do not litter. Help keep our neighborhood clean.”</p>
+    <p class="sc-cue sc-para" data-view="city" data-squares="on" data-tracts="off" data-screen="track" data-plate="mcmichael">Down at the other end of the street, yard signs dotting a vacant lot read: “Please do not litter. Help keep our neighborhood clean.”</p>
 
-    <p class="cue para" data-view="city" data-squares="on" data-tracts="off" data-screen="track" data-plate="mcmichael">Erick Walker, a neighbor and friend of the couple, put those signs there. He also went to Fulton and has lived in the house beside the lot since he was a kid.</p>
+    <p class="sc-cue sc-para" data-view="city" data-squares="on" data-tracts="off" data-screen="track" data-plate="mcmichael">Erick Walker, a neighbor and friend of the couple, put those signs there. He also went to Fulton and has lived in the house beside the lot since he was a kid.</p>
 
-    <p class="cue para" data-view="city" data-squares="on" data-tracts="off" data-screen="track" data-plate="mcmichael">Walker takes action when something bothers him. In 2021, frustrated by the deterioration of Fulton, he ran for City Council. He lost the race, but he has kept pushing.</p>
+    <p class="sc-cue sc-para" data-view="city" data-squares="on" data-tracts="off" data-screen="track" data-plate="mcmichael">Walker takes action when something bothers him. In 2021, frustrated by the deterioration of Fulton, he ran for City Council. He lost the race, but he has kept pushing.</p>
 
-    <p class="cue para" data-view="city" data-squares="on" data-tracts="off" data-screen="track" data-plate="mcmichael">He has spoken at council meetings, called and emailed the city and school district dozens of times, and pleaded his case on local TV. So far, he said, the only change has been a fence around the property, put up a couple of years ago.</p>
+    <p class="sc-cue sc-para" data-view="city" data-squares="on" data-tracts="off" data-screen="track" data-plate="mcmichael">He has spoken at council meetings, called and emailed the city and school district dozens of times, and pleaded his case on local TV. So far, he said, the only change has been a fence around the property, put up a couple of years ago.</p>
 
-    <p class="cue para" data-view="city" data-squares="on" data-tracts="off" data-screen="track" data-plate="mcmichael">It’s not just the building, but what it attracts. Walker regularly calls the city to clear trash dumped illegally around it, he said. The city’s 311 data portal shows he’s not the only one. There have been around 300 similar reports in the quarter-mile radius around Fulton since 2017.</p>
+    <p class="sc-cue sc-para" data-view="city" data-squares="on" data-tracts="off" data-screen="track" data-plate="mcmichael">It’s not just the building, but what it attracts. Walker regularly calls the city to clear trash dumped illegally around it, he said. The city’s 311 data portal shows he’s not the only one. There have been around 300 similar reports in the quarter-mile radius around Fulton since 2017.</p>
 
-    <p class="cue para" data-view="city" data-squares="on" data-tracts="off" data-screen="track" data-plate="mcmichael">“What makes you think that you could come over into our neighborhood and just dump your trash?” he said. “Well, this building says that. It says that nobody cares about it, and so I can come and dump my garbage in this neighborhood.”</p>
+    <p class="sc-cue sc-para" data-view="city" data-squares="on" data-tracts="off" data-screen="track" data-plate="mcmichael">“What makes you think that you could come over into our neighborhood and just dump your trash?” he said. “Well, this building says that. It says that nobody cares about it, and so I can come and dump my garbage in this neighborhood.”</p>
 
-    <p class="cue para" data-view="city" data-squares="on" data-tracts="off" data-screen="track" data-plate="mcmichael">The fallout from past school closures, especially the buildings like Fulton, “weigh heavily” on Cleveland officials, city spokesperson Tyler Sinclair said. But demolition of all of these properties, he said, is a “massive financial burden” for the city. The district also ended an agreement with the state that had helped pay for some demolition projects.</p>
+    <p class="sc-cue sc-para" data-view="city" data-squares="on" data-tracts="off" data-screen="track" data-plate="mcmichael">The fallout from past school closures, especially the buildings like Fulton, “weigh heavily” on Cleveland officials, city spokesperson Tyler Sinclair said. But demolition of all of these properties, he said, is a “massive financial burden” for the city. The district also ended an agreement with the state that had helped pay for some demolition projects.</p>
 
-    <p class="cue para" data-view="city" data-squares="on" data-tracts="off" data-screen="track" data-plate="mcmichael">When CMSD closed another 18 schools this year, city and school district officials took a more proactive approach. They held listening sessions in the neighborhoods losing schools, moved fast to select teams to redevelop nine of the buildings, and slated another six for use as fire stations or administrative offices.</p>
+    <p class="sc-cue sc-para" data-view="city" data-squares="on" data-tracts="off" data-screen="track" data-plate="mcmichael">When CMSD closed another 18 schools this year, city and school district officials took a more proactive approach. They held listening sessions in the neighborhoods losing schools, moved fast to select teams to redevelop nine of the buildings, and slated another six for use as fire stations or administrative offices.</p>
 
-    <p class="cue para" data-view="city" data-squares="on" data-tracts="off" data-screen="track" data-plate="mcmichael">This time, the city set aside some money for upkeep after residents said they worried buildings would end up like Fulton, said Matt Moss, the official directing the reuse process. The district has also done more to board up the doors and keep security cameras running.</p>
+    <p class="sc-cue sc-para" data-view="city" data-squares="on" data-tracts="off" data-screen="track" data-plate="mcmichael">This time, the city set aside some money for upkeep after residents said they worried buildings would end up like Fulton, said Matt Moss, the official directing the reuse process. The district has also done more to board up the doors and keep security cameras running.</p>
 
-    <p class="cue para" data-view="city" data-squares="on" data-tracts="off" data-screen="track" data-plate="mcmichael">Redevelopment isn’t a perfect solution. It takes years. The renovation costs are typically in the millions, and developers are often wary when rents in many neighborhoods won’t cover their investment.</p>
+    <p class="sc-cue sc-para" data-view="city" data-squares="on" data-tracts="off" data-screen="track" data-plate="mcmichael">Redevelopment isn’t a perfect solution. It takes years. The renovation costs are typically in the millions, and developers are often wary when rents in many neighborhoods won’t cover their investment.</p>
 
-    <p class="cue para" data-view="city" data-squares="on" data-tracts="off" data-screen="track" data-plate="mcmichael">And, even when it works out, it can’t bring back all that’s been lost.</p>
+    <p class="sc-cue sc-para" data-view="city" data-squares="on" data-tracts="off" data-screen="track" data-plate="mcmichael">And, even when it works out, it can’t bring back all that’s been lost.</p>
 
     <!-- A third white sheet, read the same way as the other two: a beat to a
          cue, then the copy crosses it. This one does not empty before the copy
          comes — the two photographs go as the first line rises, and the rest
          of the chapter is read on the white they leave, with its own pictures
          set into the column the same way the copy is. -->
-    <div class="cue hold hold--first" data-view="city" data-squares="on" data-tracts="off" data-screen="mid" data-shot="mid-left" aria-hidden="true"></div>
+    <div class="sc-cue sc-hold sc-hold--first" data-view="city" data-squares="on" data-tracts="off" data-screen="mid" data-shot="mid-left" aria-hidden="true"></div>
 
-    <div class="cue hold hold--joins" data-view="city" data-squares="on" data-tracts="off" data-screen="mid" data-shot="mid-pair" aria-hidden="true"></div>
+    <div class="sc-cue sc-hold sc-hold--joins" data-view="city" data-squares="on" data-tracts="off" data-screen="mid" data-shot="mid-pair" aria-hidden="true"></div>
 
-    <div class="cue hold hold--out" data-view="city" data-squares="on" data-tracts="off" data-screen="mid" data-shot="mid-pair-out" aria-hidden="true"></div>
+    <div class="sc-cue sc-hold sc-hold--out" data-view="city" data-squares="on" data-tracts="off" data-screen="mid" data-shot="mid-pair-out" aria-hidden="true"></div>
 
-    <div class="cue hold hold--clear" data-view="city" data-squares="on" data-tracts="off" data-screen="mid" data-shot="none" aria-hidden="true"></div>
+    <div class="sc-cue sc-hold sc-hold--clear" data-view="city" data-squares="on" data-tracts="off" data-screen="mid" data-shot="none" aria-hidden="true"></div>
 
-    <h2 class="cue section-head plain rise" data-view="city" data-squares="on" data-tracts="off" data-screen="mid" data-shot="none">‘These are all my babies’</h2>
+    <h2 class="sc-cue sc-section-head sc-plain sc-rise" data-view="city" data-squares="on" data-tracts="off" data-screen="mid" data-shot="none">‘These are all my babies’</h2>
 
-    <p class="cue para plain" data-view="city" data-squares="on" data-tracts="off" data-screen="mid">Mary Keith remembers how warm it was during those last few weeks before Giddings Elementary closed in 2011.</p>
+    <p class="sc-cue sc-para sc-plain" data-view="city" data-squares="on" data-tracts="off" data-screen="mid">Mary Keith remembers how warm it was during those last few weeks before Giddings Elementary closed in 2011.</p>
 
-    <p class="cue para plain" data-view="city" data-squares="on" data-tracts="off" data-screen="mid">It made clearing out textbooks and classroom decorations sweaty work. But she didn’t mind.</p>
+    <p class="sc-cue sc-para sc-plain" data-view="city" data-squares="on" data-tracts="off" data-screen="mid">It made clearing out textbooks and classroom decorations sweaty work. But she didn’t mind.</p>
 
-    <p class="cue para plain" data-view="city" data-squares="on" data-tracts="off" data-screen="mid">She’d been volunteering at the Fairfax school ever since her grandchildren started there as kindergartners. She’d planned Christmas balcony-sings and made sure that every child had a book bag come August and a pair of winter shoes come January.</p>
+    <p class="sc-cue sc-para sc-plain" data-view="city" data-squares="on" data-tracts="off" data-screen="mid">She’d been volunteering at the Fairfax school ever since her grandchildren started there as kindergartners. She’d planned Christmas balcony-sings and made sure that every child had a book bag come August and a pair of winter shoes come January.</p>
 
-    <p class="cue para plain" data-view="city" data-squares="on" data-tracts="off" data-screen="mid">She also helped with the Girlfriend’s Club. It had only four rules, she said — respect yourself, respect your girlfriends, respect all adults and no fighting. If the girls could manage that, twice a year they’d put on gloves and long dresses and go downtown for tea at the Ritz-Carlton.</p>
+    <p class="sc-cue sc-para sc-plain" data-view="city" data-squares="on" data-tracts="off" data-screen="mid">She also helped with the Girlfriend’s Club. It had only four rules, she said — respect yourself, respect your girlfriends, respect all adults and no fighting. If the girls could manage that, twice a year they’d put on gloves and long dresses and go downtown for tea at the Ritz-Carlton.</p>
 
-    <p class="cue para plain" data-view="city" data-squares="on" data-tracts="off" data-screen="mid">The district had already brought a dumpster over to the school. It was a daily reminder that things were coming to an end.</p>
+    <p class="sc-cue sc-para sc-plain" data-view="city" data-squares="on" data-tracts="off" data-screen="mid">The district had already brought a dumpster over to the school. It was a daily reminder that things were coming to an end.</p>
 
-    <p class="cue para plain" data-view="city" data-squares="on" data-tracts="off" data-screen="mid">As Keith went to throw away a load, she noticed faces looking up at her.</p>
+    <p class="sc-cue sc-para sc-plain" data-view="city" data-squares="on" data-tracts="off" data-screen="mid">As Keith went to throw away a load, she noticed faces looking up at her.</p>
 
-    <p class="cue para plain" data-view="city" data-squares="on" data-tracts="off" data-screen="mid">Little girls with barrettes and knocker beads braided into their hair. Boys with round cheeks and big glasses. Smiling, against the hazy blue-and-white sky of school picture day.</p>
+    <p class="sc-cue sc-para sc-plain" data-view="city" data-squares="on" data-tracts="off" data-screen="mid">Little girls with barrettes and knocker beads braided into their hair. Boys with round cheeks and big glasses. Smiling, against the hazy blue-and-white sky of school picture day.</p>
 
-    <p class="cue para plain" data-view="city" data-squares="on" data-tracts="off" data-screen="mid">“Naw, they can’t throw these away,” she remembers thinking, looking at the box of photos someone had chosen to toss. “These are all my babies.”</p>
+    <p class="sc-cue sc-para sc-plain" data-view="city" data-squares="on" data-tracts="off" data-screen="mid">“Naw, they can’t throw these away,” she remembers thinking, looking at the box of photos someone had chosen to toss. “These are all my babies.”</p>
 
-    <p class="cue para plain" data-view="city" data-squares="on" data-tracts="off" data-screen="mid">Keith scooped as many as she could from the dumpster, but, even now, more than 15 years after the school closed, she wishes she’d been able to save them all.</p>
+    <p class="sc-cue sc-para sc-plain" data-view="city" data-squares="on" data-tracts="off" data-screen="mid">Keith scooped as many as she could from the dumpster, but, even now, more than 15 years after the school closed, she wishes she’d been able to save them all.</p>
 
-    <figure class="rail-figure plain">
+    <figure class="sc-rail-figure sc-plain">
       <img src="https://signalcleveland.org/wp-content/uploads/2026/12/FINAL-Cleveland-Closed-Schools-Population-13.jpg"
            alt="" width="1543" height="1929" loading="lazy" decoding="async">
       <figcaption>A page from Doreen Bickerstaff’s senior yearbook at East High School.</figcaption>
     </figure>
 
-    <p class="cue para plain" data-view="city" data-squares="on" data-tracts="off" data-screen="mid">The feeling that drove Keith to save those pictures came up again and again across our conversations. Neighbors remembered grandparents walking them to class, a favorite teacher’s words of inspiration or their mother singing the national anthem at graduation.</p>
+    <p class="sc-cue sc-para sc-plain" data-view="city" data-squares="on" data-tracts="off" data-screen="mid">The feeling that drove Keith to save those pictures came up again and again across our conversations. Neighbors remembered grandparents walking them to class, a favorite teacher’s words of inspiration or their mother singing the national anthem at graduation.</p>
 
-    <p class="cue para plain" data-view="city" data-squares="on" data-tracts="off" data-screen="mid">After the district closed these schools, that grief lingered and, for some people, over time it became a kind of unhealed wound. One that seeped distrust. They wondered if leaders would make the same choices in whiter, wealthier neighborhoods. They said if powerful people and institutions could treat their schools this way, they might not have their or their children’s best interests at heart.</p>
+    <p class="sc-cue sc-para sc-plain" data-view="city" data-squares="on" data-tracts="off" data-screen="mid">After the district closed these schools, that grief lingered and, for some people, over time it became a kind of unhealed wound. One that seeped distrust. They wondered if leaders would make the same choices in whiter, wealthier neighborhoods. They said if powerful people and institutions could treat their schools this way, they might not have their or their children’s best interests at heart.</p>
 
-    <p class="cue para plain" data-view="city" data-squares="on" data-tracts="off" data-screen="mid">Daniel Gray-Kontar, a Cleveland-born artist who’s been deeply involved with community development work, pointed out that the city’s reuse process uses “the vocabulary of asset management.” Officials discuss acreage, square footage, financial viability, and, along the way, they miss the sacredness of these spaces.</p>
+    <p class="sc-cue sc-para sc-plain" data-view="city" data-squares="on" data-tracts="off" data-screen="mid">Daniel Gray-Kontar, a Cleveland-born artist who’s been deeply involved with community development work, pointed out that the city’s reuse process uses “the vocabulary of asset management.” Officials discuss acreage, square footage, financial viability, and, along the way, they miss the sacredness of these spaces.</p>
 
-    <p class="cue para plain" data-view="city" data-squares="on" data-tracts="off" data-screen="mid">“Schools hold so much memory, of the people who have gathered in those buildings and who have made collective meaning together,” he said. “For a generation, or for several generations.”</p>
+    <p class="sc-cue sc-para sc-plain" data-view="city" data-squares="on" data-tracts="off" data-screen="mid">“Schools hold so much memory, of the people who have gathered in those buildings and who have made collective meaning together,” he said. “For a generation, or for several generations.”</p>
 
-    <p class="cue para plain" data-view="city" data-squares="on" data-tracts="off" data-screen="mid">This time, some people are trying to redevelop closed schools in a way that honors what was there before.</p>
+    <p class="sc-cue sc-para sc-plain" data-view="city" data-squares="on" data-tracts="off" data-screen="mid">This time, some people are trying to redevelop closed schools in a way that honors what was there before.</p>
 
-    <p class="cue para plain" data-view="city" data-squares="on" data-tracts="off" data-screen="mid">“We wanted to know more about the 100 years of Glenville’s sons and daughters who walked through the halls,” said Chavone Nash. She is helping to lead the efforts of Third Space Action Lab, a local group dedicated to racial justice, to transform the former Michael R. White school.</p>
+    <p class="sc-cue sc-para sc-plain" data-view="city" data-squares="on" data-tracts="off" data-screen="mid">“We wanted to know more about the 100 years of Glenville’s sons and daughters who walked through the halls,” said Chavone Nash. She is helping to lead the efforts of Third Space Action Lab, a local group dedicated to racial justice, to transform the former Michael R. White school.</p>
 
-    <p class="cue para plain" data-view="city" data-squares="on" data-tracts="off" data-screen="mid">Their proposal, which was recently accepted by the city, would turn the school into a community hub open to everyone. The goal is to revive it as the anchor it once was.</p>
+    <p class="sc-cue sc-para sc-plain" data-view="city" data-squares="on" data-tracts="off" data-screen="mid">Their proposal, which was recently accepted by the city, would turn the school into a community hub open to everyone. The goal is to revive it as the anchor it once was.</p>
 
-    <p class="cue para plain" data-view="city" data-squares="on" data-tracts="off" data-screen="mid">“We are thinking about history as the prologue,” Nash said. “And history as the future too.”</p>
+    <p class="sc-cue sc-para sc-plain" data-view="city" data-squares="on" data-tracts="off" data-screen="mid">“We are thinking about history as the prologue,” Nash said. “And history as the future too.”</p>
 
-    <figure class="rail-figure plain">
+    <figure class="sc-rail-figure sc-plain">
       <img src="https://signalcleveland.org/wp-content/uploads/2026/12/FINAL-Cleveland-Closed-Schools-Population-14-scaled.jpg"
            alt="" width="2560" height="1703" loading="lazy" decoding="async">
       <figcaption>Tiffany Martin’s children get ready to head to football practice at Luke Easter Park.</figcaption>
     </figure>
 
-    <h2 class="cue section-head section-head--break plain" data-view="city" data-squares="on" data-tracts="off" data-screen="mid">What it takes to stay</h2>
+    <h2 class="sc-cue sc-section-head sc-section-head--break sc-plain" data-view="city" data-squares="on" data-tracts="off" data-screen="mid">What it takes to stay</h2>
 
-    <p class="cue para plain" data-view="city" data-squares="on" data-tracts="off" data-screen="mid">As a kid, Tiffany Martin attended a now-closed neighborhood school. Now, her six school-aged children take separate buses to different schools, each over a mile away.</p>
+    <p class="sc-cue sc-para sc-plain" data-view="city" data-squares="on" data-tracts="off" data-screen="mid">As a kid, Tiffany Martin attended a now-closed neighborhood school. Now, her six school-aged children take separate buses to different schools, each over a mile away.</p>
 
-    <p class="cue para plain" data-view="city" data-squares="on" data-tracts="off" data-screen="mid">In a way, she straddles two eras. Connecting the past with a present where open enrollment and closures have mostly dismantled neighborhood schools.</p>
+    <p class="sc-cue sc-para sc-plain" data-view="city" data-squares="on" data-tracts="off" data-screen="mid">In a way, she straddles two eras. Connecting the past with a present where open enrollment and closures have mostly dismantled neighborhood schools.</p>
 
-    <p class="cue para plain" data-view="city" data-squares="on" data-tracts="off" data-screen="mid">Martin moved back to Cleveland two years ago to help her mom, who recently retired. In the time she was gone, the area off of Woodhill Road where she grew up has changed to the point it hasn’t really felt like coming home, she said.</p>
+    <p class="sc-cue sc-para sc-plain" data-view="city" data-squares="on" data-tracts="off" data-screen="mid">Martin moved back to Cleveland two years ago to help her mom, who recently retired. In the time she was gone, the area off of Woodhill Road where she grew up has changed to the point it hasn’t really felt like coming home, she said.</p>
 
-    <p class="cue para plain" data-view="city" data-squares="on" data-tracts="off" data-screen="mid">“It doesn’t look anywhere near as vibrant or fun as it did back when I was a youth,” she said.</p>
+    <p class="sc-cue sc-para sc-plain" data-view="city" data-squares="on" data-tracts="off" data-screen="mid">“It doesn’t look anywhere near as vibrant or fun as it did back when I was a youth,” she said.</p>
 
-    <p class="cue para plain" data-view="city" data-squares="on" data-tracts="off" data-screen="mid">Martin’s split-level home is a few doors down from the abandoned Mt. Auburn elementary, which closed in 2005. Right up the block sits Audubon, which shuttered a few years later, in 2010.</p>
+    <p class="sc-cue sc-para sc-plain" data-view="city" data-squares="on" data-tracts="off" data-screen="mid">Martin’s split-level home is a few doors down from the abandoned Mt. Auburn elementary, which closed in 2005. Right up the block sits Audubon, which shuttered a few years later, in 2010.</p>
 
-    <p class="cue para plain" data-view="city" data-squares="on" data-tracts="off" data-screen="mid">Most evenings this summer the family walked past both empty schools — which are still vacant after redevelopment attempts failed — to drop her youngest off at football practice. Even as a group, Martin worries about them.</p>
+    <p class="sc-cue sc-para sc-plain" data-view="city" data-squares="on" data-tracts="off" data-screen="mid">Most evenings this summer the family walked past both empty schools — which are still vacant after redevelopment attempts failed — to drop her youngest off at football practice. Even as a group, Martin worries about them.</p>
 
-    <p class="cue para plain" data-view="city" data-squares="on" data-tracts="off" data-screen="mid">In the summers, as a kid, she remembers going with her siblings to the pool at the nearby recreation center to splash around. This year it wasn’t open. The storefronts along the area’s main corridors are now mostly empty, and Martin feels like the city does less upkeep of overgrown grass and pockmarked roads than it once did.</p>
+    <p class="sc-cue sc-para sc-plain" data-view="city" data-squares="on" data-tracts="off" data-screen="mid">In the summers, as a kid, she remembers going with her siblings to the pool at the nearby recreation center to splash around. This year it wasn’t open. The storefronts along the area’s main corridors are now mostly empty, and Martin feels like the city does less upkeep of overgrown grass and pockmarked roads than it once did.</p>
 
-    <p class="cue para plain" data-view="city" data-squares="on" data-tracts="off" data-screen="mid">“Losing the school in the area,” she said. “Things start to fall apart, and that’s a part of an abandonment.”</p>
+    <p class="sc-cue sc-para sc-plain" data-view="city" data-squares="on" data-tracts="off" data-screen="mid">“Losing the school in the area,” she said. “Things start to fall apart, and that’s a part of an abandonment.”</p>
 
-    <p class="cue para plain" data-view="city" data-squares="on" data-tracts="off" data-screen="mid">She also doesn’t feel that her kids are getting the same quality education as they did in Georgia, where the family previously lived. There, she said, they were challenged by their teachers and had access to programs like soccer after school.</p>
+    <p class="sc-cue sc-para sc-plain" data-view="city" data-squares="on" data-tracts="off" data-screen="mid">She also doesn’t feel that her kids are getting the same quality education as they did in Georgia, where the family previously lived. There, she said, they were challenged by their teachers and had access to programs like soccer after school.</p>
 
-    <figure class="rail-figure plain">
+    <figure class="sc-rail-figure sc-plain">
       <img src="https://signalcleveland.org/wp-content/uploads/2026/12/FINAL-Cleveland-Closed-Schools-Population-15-scaled.jpg"
            alt="" width="2048" height="2560" loading="lazy" decoding="async">
       <figcaption>Tiffany Martin leans on the porch of her home a few doors down from the vacant Mt. Auburn Elementary School.</figcaption>
     </figure>
 
-    <p class="cue para plain" data-view="city" data-squares="on" data-tracts="off" data-screen="mid">Since coming back, she’s made up her mind to leave, setting her sights on a house in Shaker Heights. She thinks the nearby suburb will be better for her kids.</p>
+    <p class="sc-cue sc-para sc-plain" data-view="city" data-squares="on" data-tracts="off" data-screen="mid">Since coming back, she’s made up her mind to leave, setting her sights on a house in Shaker Heights. She thinks the nearby suburb will be better for her kids.</p>
 
-    <p class="cue para plain" data-view="city" data-squares="on" data-tracts="off" data-screen="mid">“I want them to live in a certain environment,” she said. “But, either way, having a decent school district goes a long way.”</p>
+    <p class="sc-cue sc-para sc-plain" data-view="city" data-squares="on" data-tracts="off" data-screen="mid">“I want them to live in a certain environment,” she said. “But, either way, having a decent school district goes a long way.”</p>
 
-    <p class="cue para plain" data-view="city" data-squares="on" data-tracts="off" data-screen="mid">Across the street, Clarice Washington has decided to stick it out.</p>
+    <p class="sc-cue sc-para sc-plain" data-view="city" data-squares="on" data-tracts="off" data-screen="mid">Across the street, Clarice Washington has decided to stick it out.</p>
 
-    <p class="cue para plain" data-view="city" data-squares="on" data-tracts="off" data-screen="mid">She has lived in the neighborhood for nearly 40 years. In that time her home has become an “island,” she said.</p>
+    <p class="sc-cue sc-para sc-plain" data-view="city" data-squares="on" data-tracts="off" data-screen="mid">She has lived in the neighborhood for nearly 40 years. In that time her home has become an “island,” she said.</p>
 
-    <p class="cue para plain" data-view="city" data-squares="on" data-tracts="off" data-screen="mid">“There were houses there and people, homeowners,” she said, ticking through each house that’s been demolished as neighbors moved or passed away. “It was a brick house on the corner, the house right here — it wasn’t ragged.”</p>
+    <p class="sc-cue sc-para sc-plain" data-view="city" data-squares="on" data-tracts="off" data-screen="mid">“There were houses there and people, homeowners,” she said, ticking through each house that’s been demolished as neighbors moved or passed away. “It was a brick house on the corner, the house right here — it wasn’t ragged.”</p>
 
-    <div class="rail-figures plain">
-      <figure class="rail-figure">
+    <div class="sc-rail-figures sc-plain">
+      <figure class="sc-rail-figure">
         <img src="https://signalcleveland.org/wp-content/uploads/2026/12/FINAL-Cleveland-Closed-Schools-Population-16-scaled.jpg"
              alt="" width="2048" height="2560" loading="lazy" decoding="async">
         <figcaption>The vacant Mt. Auburn Elementary School.</figcaption>
       </figure>
 
-      <figure class="rail-figure">
+      <figure class="sc-rail-figure">
         <img src="https://signalcleveland.org/wp-content/uploads/2026/12/FINAL-Cleveland-Closed-Schools-Population-17-scaled.jpg"
              alt="" width="2048" height="2560" loading="lazy" decoding="async">
         <figcaption>Clarice Washington looks out at the vacant Mt. Auburn Elementary School from the porch of her home, where she has lived for nearly 40 years.</figcaption>
       </figure>
     </div>
 
-    <p class="cue para plain" data-view="city" data-squares="on" data-tracts="off" data-screen="mid">She’s thought about leaving, but with all she has invested in her home, she doesn’t want to pay for anything that isn’t hers.</p>
+    <p class="sc-cue sc-para sc-plain" data-view="city" data-squares="on" data-tracts="off" data-screen="mid">She’s thought about leaving, but with all she has invested in her home, she doesn’t want to pay for anything that isn’t hers.</p>
 
-    <p class="cue para plain" data-view="city" data-squares="on" data-tracts="off" data-screen="mid">Washington grew up in rural Alabama with 11 siblings, and migrated north, first to Detroit then to Cleveland. Even though she’s lived in the city for most of her life, she still considers herself a country girl.</p>
+    <p class="sc-cue sc-para sc-plain" data-view="city" data-squares="on" data-tracts="off" data-screen="mid">Washington grew up in rural Alabama with 11 siblings, and migrated north, first to Detroit then to Cleveland. Even though she’s lived in the city for most of her life, she still considers herself a country girl.</p>
 
-    <p class="cue para plain" data-view="city" data-squares="on" data-tracts="off" data-screen="mid">She grows summer squash, string beans and tomatoes in the garden plot on the side of her home. Her front garden, though, is dedicated to flowers.</p>
+    <p class="sc-cue sc-para sc-plain" data-view="city" data-squares="on" data-tracts="off" data-screen="mid">She grows summer squash, string beans and tomatoes in the garden plot on the side of her home. Her front garden, though, is dedicated to flowers.</p>
 
-    <p class="cue para plain" data-view="city" data-squares="on" data-tracts="off" data-screen="mid">“People tell me I am the only person that has flowers on the street,” she said, gesturing over the banister of her porch. “I love them.”</p>
+    <p class="sc-cue sc-para sc-plain" data-view="city" data-squares="on" data-tracts="off" data-screen="mid">“People tell me I am the only person that has flowers on the street,” she said, gesturing over the banister of her porch. “I love them.”</p>
 
-    <p class="cue para plain" data-view="city" data-squares="on" data-tracts="off" data-screen="mid">But no matter how well she tends her white yucca blossoms and black-eyed susans, the school across the street remains an eyesore.</p>
+    <p class="sc-cue sc-para sc-plain" data-view="city" data-squares="on" data-tracts="off" data-screen="mid">But no matter how well she tends her white yucca blossoms and black-eyed susans, the school across the street remains an eyesore.</p>
 
-    <p class="cue para plain" data-view="city" data-squares="on" data-tracts="off" data-screen="mid">It’s also a refuge for the neighborhood groundhogs. Sitting on her porch in the evenings, she watches them chase each other through the schoolyard, where many years ago, kids used to romp.</p>
+    <p class="sc-cue sc-para sc-plain" data-view="city" data-squares="on" data-tracts="off" data-screen="mid">It’s also a refuge for the neighborhood groundhogs. Sitting on her porch in the evenings, she watches them chase each other through the schoolyard, where many years ago, kids used to romp.</p>
 
-    <p class="end-credits plain">Data analysis by Cid Standifer, layout and web design by Emma Sedlak, editing by Rachel Dissell and copy-editing by Mary Ellen Huesken.</p>
+    <p class="sc-end-credits sc-plain">Data analysis by Cid Standifer, layout and web design by Emma Sedlak, editing by Rachel Dissell and copy-editing by Mary Ellen Huesken.</p>
 
   </div>
 </div>
@@ -1046,7 +1046,7 @@
      and fixed, so the cards in the rail travel across it rather than carry it
      along with them. The poster carries the chapter until the file is playing,
      and stands in for it altogether under reduced motion. -->
-<div class="montage" id="montage" aria-hidden="true">
+<div class="sc-montage" id="sc-montage" aria-hidden="true">
   <video muted loop playsinline preload="metadata"
          poster="https://signalcleveland.org/wp-content/uploads/2026/09/MSI_7004-scaled.jpg">
     <source src="https://signalcleveland.org/wp-content/uploads/2026/10/Robert-Fulton-Montage.mp4" type="video/mp4">
@@ -1056,15 +1056,15 @@
 <!-- The sheet the piece opens on, outside .piece because it covers both tracks.
      The copy that crosses it first scrolls over it in the rail; the two
      photographs are its own, and a cue in the rail says which of them is up. -->
-<div class="screen" id="screen-open">
-  <div class="shot-pair">
-    <figure class="shot shot--left" id="shot-left">
+<div class="sc-screen" id="sc-screen-open">
+  <div class="sc-shot-pair">
+    <figure class="sc-shot sc-shot--left" id="sc-shot-left">
       <img src="https://signalcleveland.org/wp-content/uploads/2026/12/FINAL-Cleveland-Closed-Schools-Population-1-scaled.jpg"
            alt="" width="2560" height="1703" loading="eager" decoding="async">
       <figcaption>A faded mural on the vacant Mt. Auburn Elementary School building.</figcaption>
     </figure>
 
-    <figure class="shot shot--right" id="shot-right">
+    <figure class="sc-shot sc-shot--right" id="sc-shot-right">
       <img src="https://signalcleveland.org/wp-content/uploads/2026/12/FINAL-Cleveland-Closed-Schools-Population-2-scaled.jpg"
            alt="" width="2560" height="1703" loading="eager" decoding="async">
       <figcaption>Taleah and Oplee Robinson put cleats on their younger brother, Durante Martin, before football practice at Luke Easter Park. On their walk to the park, they passed two vacant school buildings: Mt. Auburn Elementary School and Audubon Junior High School.</figcaption>
@@ -1072,14 +1072,14 @@
   </div>
 
   <!-- The second sequence, after the copy has crossed the sheet again. -->
-  <div class="shot-pair">
-    <figure class="shot shot--left" id="shot-two-left">
+  <div class="sc-shot-pair">
+    <figure class="sc-shot sc-shot--left" id="sc-shot-two-left">
       <img src="https://signalcleveland.org/wp-content/uploads/2026/12/FINAL-Cleveland-Closed-Schools-Population-3-scaled.jpg"
            alt="" width="2048" height="2560" loading="lazy" decoding="async">
       <figcaption>John Turner sits out in his front yard, where he has lived for more than 30 years, a few doors down from the vacant Audubon Junior High School building.</figcaption>
     </figure>
 
-    <figure class="shot shot--right" id="shot-two-right">
+    <figure class="sc-shot sc-shot--right" id="sc-shot-two-right">
       <img src="https://signalcleveland.org/wp-content/uploads/2026/12/FINAL-Cleveland-Closed-Schools-Population-4-scaled.jpg"
            alt="" width="2048" height="2560" loading="lazy" decoding="async">
       <figcaption>The vacant Audubon Junior High School building reflected in a puddle.</figcaption>
@@ -1091,15 +1091,15 @@
 <!-- The third sheet, between the Fulton chapter and the close. Its two
      photographs are a pair and there is no third: the copy comes up under
      them instead, and reads on the white they leave behind. -->
-<div class="screen" id="screen-mid">
-  <div class="shot-pair">
-    <figure class="shot shot--left" id="shot-mid-left">
+<div class="sc-screen" id="sc-screen-mid">
+  <div class="sc-shot-pair">
+    <figure class="sc-shot sc-shot--left" id="sc-shot-mid-left">
       <img src="https://signalcleveland.org/wp-content/uploads/2026/12/FINAL-Cleveland-Closed-Schools-Population-11-scaled.jpg"
            alt="" width="2560" height="1703" loading="lazy" decoding="async">
       <figcaption>Clarice Washington holds a mailer sent to her detailing a plan to redevelop the vacant Mt. Auburn Elementary School building. The plan fell through when the developers failed to secure enough funding.</figcaption>
     </figure>
 
-    <figure class="shot shot--right" id="shot-mid-right">
+    <figure class="sc-shot sc-shot--right" id="sc-shot-mid-right">
       <img src="https://signalcleveland.org/wp-content/uploads/2026/12/FINAL-Cleveland-Closed-Schools-Population-12-scaled.jpg"
            alt="" width="2560" height="1703" loading="lazy" decoding="async">
       <figcaption>A car parked in the backyard of a home across the street from the vacant Mt. Auburn Elementary School.</figcaption>
@@ -1110,6 +1110,15 @@
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script src="https://unpkg.com/scrollama@3.2.0/build/scrollama.min.js"></script>
 <script>
+// Everything in here is the piece's own. It is closed over rather than left at
+// the top of the page because this file is pasted into a post, where the theme
+// and its plugins are running their own scripts in the same scope: a top-level
+// const is a binding in that scope, and a second `map` or `cues` would be a
+// redeclaration, which is an error that stops both scripts rather than just
+// one. Nothing here is meant to be reachable from outside, so nothing is
+// returned or hung on the window.
+(function () {
+
   // Collinwood High School, surveyed off the building: the piece labels it on
   // the map, and this is where the label hangs.
   const COLLINWOOD = [-81.574155, 41.553481];
@@ -1969,7 +1978,7 @@
 
   // Satellite imagery: Esri World Imagery — real tiles through z19 here (USGS caps at z16).
   const map = new maplibregl.Map({
-    container: 'map',
+    container: 'sc-map',
     style: {
       version: 8,
       sources: {
@@ -2064,10 +2073,10 @@
   function addClosureMarkers(list, variant) {
     list.forEach(([lng, lat], i) => {
       const el = document.createElement('div');
-      el.className = 'closure';
+      el.className = 'sc-closure';
       el.style.setProperty('--i', i);                // drives the stagger in CSS
       el.appendChild(Object.assign(document.createElement('span'),
-        { className: 'closure-box closure-box--' + variant }));
+        { className: 'sc-closure-box sc-closure-box--' + variant }));
       new maplibregl.Marker({ element: el }).setLngLat([lng, lat]).addTo(map);
     });
   }
@@ -2080,27 +2089,27 @@
   // marker element's own transform.
   function addPin(lngLat, label, dot) {
     const el = document.createElement('div');
-    el.className = 'pin';
+    el.className = 'sc-pin';
     if (dot) el.appendChild(Object.assign(document.createElement('span'),
-                                          { className: 'pin-dot' }));
+                                          { className: 'sc-pin-dot' }));
     el.appendChild(Object.assign(document.createElement('span'),
-                                 { className: 'pin-label', textContent: label }));
+                                 { className: 'sc-pin-label', textContent: label }));
     new maplibregl.Marker({ element: el }).setLngLat(lngLat).addTo(map);
   }
   addPin(COLLINWOOD, 'Collinwood High School', true);
   addPin(LONGFELLOW, 'Henry W. Longfellow School', false);
 
   function applyPins(name) {
-    document.body.classList.toggle('pins-on', name === 'on');
+    document.body.classList.toggle('sc-pins-on', name === 'on');
   }
 
   // The full-stage layers. 'map' is the absence of all of them, which is what
   // leaves the map itself showing, so it is a plate name like any other.
   const PLATES = {
-    opener:  document.getElementById('plate-opener'),
-    mcmichael: document.getElementById('plate-mcmichael'),
-    coach:   document.getElementById('plate-coach'),
-    fivepoints: document.getElementById('plate-fivepoints')
+    opener:  document.getElementById('sc-plate-opener'),
+    mcmichael: document.getElementById('sc-plate-mcmichael'),
+    coach:   document.getElementById('sc-plate-coach'),
+    fivepoints: document.getElementById('sc-plate-fivepoints')
   };
 
   // Must outlast the .plate opacity transition, or the outgoing plate is dropped
@@ -2121,30 +2130,30 @@
       // fades in against it while it is still fully opaque, and the outgoing one
       // is not dropped until that has finished.
       for (const key in PLATES) PLATES[key].style.zIndex = (key === name) ? 3 : 2;
-      incoming.classList.add('is-visible');
+      incoming.classList.add('sc-is-visible');
       plateCleanup = setTimeout(() => {
         for (const key in PLATES) {
-          if (key !== curPlate) PLATES[key].classList.remove('is-visible');
+          if (key !== curPlate) PLATES[key].classList.remove('sc-is-visible');
         }
       }, PLATE_FADE_MS);
     } else {
       // Going to the map, where showing it through is the whole point.
-      for (const key in PLATES) PLATES[key].classList.remove('is-visible');
+      for (const key in PLATES) PLATES[key].classList.remove('sc-is-visible');
     }
 
     // The legend belongs to the map, so it hides whenever a plate covers it.
-    document.body.classList.toggle('on-map', name === 'map');
+    document.body.classList.toggle('sc-on-map', name === 'map');
 
   }
 
   // The sheets that cover both tracks: the one the piece opens on, the one it
   // returns to for the close, and the montage chapter's clip. 'track' is the
   // absence of all of them, and so the two-track layout underneath.
-  const montage = document.getElementById('montage');
+  const montage = document.getElementById('sc-montage');
   const montageVideo = montage.querySelector('video');
   const SCREENS = {
-    open:    document.getElementById('screen-open'),
-    mid:     document.getElementById('screen-mid'),
+    open:    document.getElementById('sc-screen-open'),
+    mid:     document.getElementById('sc-screen-mid'),
     montage: montage
   };
 
@@ -2154,17 +2163,17 @@
   // beats covers both: a beat names the figures it puts up, and every other
   // figure goes down.
   const SHOTS = {};
-  document.querySelectorAll('.shot').forEach(el => { SHOTS[el.id] = el; });
+  document.querySelectorAll('.sc-shot').forEach(el => { SHOTS[el.id] = el; });
   const SHOT_BEATS = {
     none: [],
-    left: ['shot-left'], pair: ['shot-left', 'shot-right'],
-    'pair-out': ['shot-left', 'shot-right'],
-    'two-pair-out': ['shot-two-left', 'shot-two-right'],
-    'mid-pair-out': ['shot-mid-left', 'shot-mid-right'],
-    'two-left': ['shot-two-left'],
-    'two-pair': ['shot-two-left', 'shot-two-right'],
-    'mid-left': ['shot-mid-left'],
-    'mid-pair': ['shot-mid-left', 'shot-mid-right']
+    left: ['sc-shot-left'], pair: ['sc-shot-left', 'sc-shot-right'],
+    'pair-out': ['sc-shot-left', 'sc-shot-right'],
+    'two-pair-out': ['sc-shot-two-left', 'sc-shot-two-right'],
+    'mid-pair-out': ['sc-shot-mid-left', 'sc-shot-mid-right'],
+    'two-left': ['sc-shot-two-left'],
+    'two-pair': ['sc-shot-two-left', 'sc-shot-two-right'],
+    'mid-left': ['sc-shot-mid-left'],
+    'mid-pair': ['sc-shot-mid-left', 'sc-shot-mid-right']
   };
   let curShot = 'none';
 
@@ -2177,9 +2186,9 @@
   // which is what is up already, so the beat passes without changing anything.
   const PHONE = window.matchMedia('(max-width: 900px)');
   const PHONE_BEATS = {
-    left:         ['shot-right'],     'pair-out':     ['shot-left'],
-    'two-left':   ['shot-two-right'], 'two-pair-out': ['shot-two-left'],
-    'mid-left':   ['shot-mid-right'], 'mid-pair-out': ['shot-mid-left']
+    left:         ['sc-shot-right'],     'pair-out':     ['sc-shot-left'],
+    'two-left':   ['sc-shot-two-right'], 'two-pair-out': ['sc-shot-two-left'],
+    'mid-left':   ['sc-shot-mid-right'], 'mid-pair-out': ['sc-shot-mid-left']
   };
 
   function beatFigures(name) {
@@ -2193,13 +2202,13 @@
     // Whether anything is on a sheet at all, which is what the copy on one
     // reads to stay off it. Set before the figures, so the copy is already
     // standing down as the first picture starts to arrive.
-    document.body.classList.toggle('shots-up', up.length > 0);
+    document.body.classList.toggle('sc-shots-up', up.length > 0);
     for (const key in SHOTS) {
       const shot = SHOTS[key], on = up.includes(key);
       // Read before the class is changed: a picture that is on the screen now
       // and will not be after this beat is one that is leaving, and it leaves
       // the way it was read rather than backing out the way it came.
-      if (!on && shot.classList.contains('is-visible')) shot.classList.add('is-gone');
+      if (!on && shot.classList.contains('sc-is-visible')) shot.classList.add('sc-is-gone');
       // A picture that left upwards is still up there, invisible, held at the
       // top of its travel. Dropping that and showing it in the same breath
       // would carry it from where it went to where it belongs, so it would
@@ -2208,13 +2217,13 @@
       // back below the window first, with the transition off for the single
       // frame that takes, and only then shown: in from underneath every time,
       // out over the top every time, whichever way the reader is going.
-      if (on && shot.classList.contains('is-gone')) {
+      if (on && shot.classList.contains('sc-is-gone')) {
         shot.style.transition = 'none';
-        shot.classList.remove('is-gone');
+        shot.classList.remove('sc-is-gone');
         void shot.offsetHeight;            // flush, so the reset is not animated
         shot.style.transition = '';
       }
-      shot.classList.toggle('is-visible', on);
+      shot.classList.toggle('sc-is-visible', on);
     }
   }
 
@@ -2232,19 +2241,19 @@
     if (incoming) {
       // On a phone the stage is pinned over the copy, so it has to stand down
       // for a sheet — from the moment one starts arriving.
-      document.body.classList.add('on-sheet');
+      document.body.classList.add('sc-on-sheet');
       for (const key in SCREENS) SCREENS[key].style.zIndex = (key === name) ? 4 : 3;
-      incoming.classList.add('is-visible');
+      incoming.classList.add('sc-is-visible');
     } else {                            // 'track': no sheet at all
-      for (const key in SCREENS) SCREENS[key].classList.remove('is-visible');
+      for (const key in SCREENS) SCREENS[key].classList.remove('sc-is-visible');
     }
     screenCleanup = setTimeout(() => {
       for (const key in SCREENS) {
-        if (key !== curScreen) SCREENS[key].classList.remove('is-visible');
+        if (key !== curScreen) SCREENS[key].classList.remove('sc-is-visible');
       }
       // And takes its place back only once the sheet has finished leaving,
       // rather than cutting in front of one still fading.
-      document.body.classList.toggle('on-sheet', !!SCREENS[curScreen]);
+      document.body.classList.toggle('sc-on-sheet', !!SCREENS[curScreen]);
     }, SCREEN_FADE_MS);
   }
 
@@ -2306,8 +2315,8 @@
   function applySquares(name) {
     if (name === curSquares) return;
     curSquares = name;
-    document.body.classList.toggle('closures-on', name !== 'off');
-    document.body.classList.toggle('closures-new-on', name === 'both');
+    document.body.classList.toggle('sc-closures-on', name !== 'off');
+    document.body.classList.toggle('sc-closures-new-on', name === 'both');
   }
 
   // -1, the tract with no population to take a percentage of, falls through to
@@ -2330,9 +2339,9 @@
   function applyTracts(name) {
     if (name === curTracts) return;
     curTracts = name;
-    document.body.classList.toggle('tracts-on', name !== 'off');
-    document.body.classList.toggle('decade-2000s', name === '2000s');
-    document.body.classList.toggle('decade-2010s', name === '2010s');
+    document.body.classList.toggle('sc-tracts-on', name !== 'off');
+    document.body.classList.toggle('sc-decade-2000s', name === '2000s');
+    document.body.classList.toggle('sc-decade-2010s', name === '2010s');
     if (layersReady) paintTracts(name);
   }
 
@@ -2374,7 +2383,7 @@
     moveCamera(name, reduceMotion ? 0 : 2600);
   }
 
-  const cues = [...document.querySelectorAll('.cue')];
+  const cues = [...document.querySelectorAll('.sc-cue')];
   const masthead = cues[0];
 
   // Mark the cues that change the screen itself; the CSS gives those a gap long
@@ -2382,11 +2391,11 @@
   // mark: they crossfade under copy that goes on reading.
   cues.forEach((el, i) => {
     const prev = cues[i - 1];
-    if (prev && el.dataset.screen !== prev.dataset.screen) el.classList.add('screen-turn');
+    if (prev && el.dataset.screen !== prev.dataset.screen) el.classList.add('sc-screen-turn');
   });
 
   scrollama()
-    .setup({ step: '.cue', offset: 0.6 })
+    .setup({ step: '.sc-cue', offset: 0.6 })
     .onStepEnter(({ element }) => {
       const d = element.dataset;
       if (d.view) applyView(d.view);
@@ -2434,8 +2443,8 @@
   // Both happen under the sheet. Off a phone the stage does not change size
   // and the refit lands the camera exactly where it already was.
   function applyPinned(on) {
-    if (document.body.classList.contains('past-masthead') === on) return;
-    document.body.classList.toggle('past-masthead', on);
+    if (document.body.classList.contains('sc-past-masthead') === on) return;
+    document.body.classList.toggle('sc-past-masthead', on);
     map.resize();
     moveCamera(curView, 0);
   }
@@ -2538,6 +2547,7 @@
     // shape, so put the camera back where the current one wants it.
     moveCamera(curView, 0);
   });
+})();
 </script>
 </body>
 </html>
