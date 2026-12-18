@@ -19,7 +19,8 @@
     --cream:  #f4f0e6;
     --border: #ccd8db;
     --navy:   #1a1b2e;   /* the mask colour, and the stage behind the map */
-    /* Population change 2000–2010, dark to light; LOSS in the script matches. */
+    /* Population change, dark to light; LOSS in the script matches. The two
+       periods the ramp is read over are the map's own title lines. */
     --loss-high: var(--teal);   /* lost a fifth or more */
     --loss-mid:  #51a89a;       /* lost 10–20% */
     --loss-low:  #a9d2cf;       /* lost under 10% */
@@ -45,11 +46,118 @@
     --copy: clamp(18px, 1.9vw, 21px);
   }
 
-  body { margin: 0; background: #fff;
-         font-family: var(--font-body); color: var(--slate); }
+  body { margin: 0; background: #fff; }
+  /* The piece's own type and colour sit on its four roots rather than on body,
+     so that pasted into a post it dresses itself and leaves the theme's
+     header, nav and footer alone. Everything the piece owns is inside one of
+     these; nothing is appended to body but its state classes. */
+  .sc-piece, .sc-montage, .sc-screen {
+    font-family: var(--font-body); color: var(--slate); }
+
+  /* ---- the rules that are not the piece's own ----
+     Both name the theme's own elements on purpose, unlike .entry-title and
+     the rest, which were removed for reaching the post's byline by accident.
+     They are safe to keep here because a stylesheet inside the post only
+     loads on the post: no other page on the site is touched.
+
+     1. The wrapper Newspack puts the article in carries overflow: hidden.
+     That is what silently kills position: sticky — no error, no warning, the
+     stage simply scrolls away after its first screen and never comes back,
+     so the map and every photograph on the stage are gone for the whole
+     piece while the sheets, which are fixed, carry on working. It is the
+     single most load-bearing line in this file. If the stage ever stops
+     pinning again, look here first, and walk the ancestors: any one of them
+     with overflow, transform, filter, contain or will-change set does the
+     same thing.
+     clip, and not visible, because the theme's hidden was doing a second job
+     as well: it clips the off-canvas mobile menu, aside#mobile-sidebar-fallback,
+     which the theme parks about 1,700px off to the right until somebody opens
+     it. Setting this to visible let that menu out, and a 691px-wide element
+     sitting at x 1709 makes the document 2,400px wide at any screen size. Every
+     full-width block on the page then stretches to the document rather than the
+     window, the piece gets centred inside something far wider than the screen,
+     and the whole post can be swiped sideways into empty space.
+     clip does the clipping that hidden did, but it does not create a scroll
+     container, and a scroll container is the specific thing that breaks
+     sticky. So the menu stays put and the stage still pins. If this ever has
+     to go back to visible, the menu needs containing somewhere else first.
+
+     2. The header, which Newspack pins to the top of the window. The stage is
+     sticky at top: 0, so a pinned header sits over the top strip of the map
+     and of every photograph for the whole length of the piece. This sets it
+     loose to scroll away like anything else. If it still sticks, the theme is
+     pinning it with a class on <body> and JS rather than with CSS on the
+     header itself; inspect it and add that selector here. */
+  #content.site-content { overflow: clip !important; }
+  #masthead, .site-header { position: static !important; top: auto !important; }
+
+  /* 3. Full width, which in this theme does not mean the window. The article
+     section is capped at about 696px, and a block set to Full width escapes
+     that cap by a fixed 38px a side and then pads itself back in by the same
+     amount — so "alignfull" lands at roughly 773px, and the piece was being
+     laid out against that instead of the screen. Every size in this file is a
+     fraction of the window: the 55/45 tracks, the map's framing, the measure
+     the copy is set to, the width a photograph is allowed. None of it is
+     right until this is.
+     Both rules are needed. Lifting the cap alone leaves the block's negative
+     margin pulling it 38px past each edge; zeroing the margin alone leaves it
+     capped. Together the section is the window and the block is the section.
+     The padding goes too: the piece supplies its own, in vw, and wants the
+     screen edges for the band and the photographs. */
+  section#primary.content-area { max-width: none !important; }
+  .wp-block-group.alignfull { max-width: none !important;
+                              margin-left: 0 !important; margin-right: 0 !important;
+                              padding-left: 0 !important; padding-right: 0 !important; }
+
+  /* 4. And the cap on that group's CHILDREN, which is a separate rule and
+     survives 3 untouched. Newspack caps a div inside a full-width group at
+     1200px and centres it with auto margins, so lifting the group's own cap
+     achieved nothing visible: the group became the window and the piece went
+     on being a fixed box floating in the middle of it. max-width beats width,
+     so the piece's own width: var(--win) never stood a chance, and --bleed was
+     arguing with margin: auto.
+     The theme's selector is seven classes deep and names the template —
+     .post-template-single-wide .entry .entry-content
+       .wp-block-group.alignfull > div > :not(.alignfull):not(.alignwide)
+     — so this is written against the piece itself and carries !important
+     instead, which beats it whatever the template is called next year. The
+     margins go with it: auto centring is what put the piece 216px in from the
+     left on a 1200px document, and the piece places itself with --bleed. */
+  .sc-piece { max-width: none !important;
+              margin-left: var(--bleed, 0px) !important;
+              margin-right: 0 !important; }
+
+  /* And the admin bar, which is fixed over the top of the window for anybody
+     signed in. The stage is sticky at top: 0, so the bar lands on the map's
+     title and the top of its key. Readers never see this — the bar is not in
+     their page at all — but every editor reviewing the post does, and a
+     title with its top sliced off is the first thing they notice. So the
+     stage starts below the bar and gives back the height it took. The
+     breakpoints are WordPress's own: the bar is 32px wide-screen, 46px
+     between 601 and 782, and below 600 it scrolls with the page instead of
+     being fixed, so there is nothing to allow for. */
+  @media (min-width: 601px) {
+    body.admin-bar .sc-stage-col { top: 32px; height: calc(100vh - 32px); }
+  }
+  @media (min-width: 601px) and (max-width: 782px) {
+    body.admin-bar .sc-stage-col { top: 46px; height: calc(100vh - 46px); }
+  }
 
   /* ---- two-track layout: sticky visual left, scrolling copy right ---- */
-  .sc-piece { display: grid; grid-template-columns: 55% 45%; }
+  /* The piece is the window, and takes it by force rather than by asking.
+     The rules above lift the two caps this theme is known to apply, but a
+     post sits inside a stack of wrappers and any of them can add a width or
+     a padding — a different template, a plugin, a change to the theme next
+     year. So the width is the measured window and the left margin is however
+     far in the piece was found to be, worked out in script and written to
+     --bleed. Where nothing is in the way it comes out as zero and this does
+     nothing. It matters because every size below is a fraction of the
+     window: the two tracks, the map's framings, the measure the copy is set
+     to, how large a photograph may be. Laid out against a narrower box they
+     are all quietly wrong, and the fixed sheets — which are the window —
+     stop agreeing with the copy. */
+  .sc-piece { display: grid; grid-template-columns: 55% 45%;
+           width: var(--win); margin-left: var(--bleed, 0px); }
 
   .sc-stage-col { position: sticky; top: 0; height: 100vh;
                align-self: start;       /* sticky in a grid wants an explicit start */
@@ -89,13 +197,38 @@
      then takes whatever the column turns out to be — the same arrangement as
      the photographs on the white sheets. Height in vh rather than a share of
      the plate, which the picture is itself what decides. */
-  .sc-plate--cap { display: grid; grid-template-columns: auto;
+  /* fit-content(100%) rather than auto, and the 100% is the plate's own
+     content box: the track takes the picture's width as before, but it is
+     capped at the plate, so it cannot be pushed past it. That cap is what
+     stops the caption being cut off at both ends. While the caption is going
+     zero wide as it is told to, the cap does nothing at all — the track is
+     the picture's width, which is well inside it. It only comes into play
+     where the caption keeps a width of its own and its longest line would
+     otherwise size the track: then the line wraps at the edge of the plate
+     instead of running off both sides of a stage that is overflow: hidden. */
+  .sc-plate--cap { display: grid; grid-template-columns: fit-content(100%);
                 justify-content: center; align-content: center;
                 padding: 3vh 3vh 2.6vh; box-sizing: border-box; }
   .sc-plate--cap img { width: auto; height: auto; padding: 0;
                     max-height: 78vh; max-width: 48vw; }
   .sc-plate--cap--small img { max-height: 68vh; }
-  .sc-plate--cap figcaption { width: 0; min-width: 100%;
+  /* The three widths carry !important because the theme has a rule for
+     figcaption that outweighs this one inside a post, and losing it is not a
+     small thing: the caption stops taking the picture's measure, stretches to
+     the whole track, and on a wide window its own longest line pushes the
+     auto track wider than the plate — so the grid overflows and the stage,
+     which is overflow: hidden, cuts the caption off at BOTH ends. max-width
+     is in the same list because the theme caps figcaption at 1200px, which is
+     narrower than a photograph gets on a large screen.
+     The selector is written long — element, both classes, child — because
+     !important was never the problem. The theme's rule for figcaption simply
+     outweighs a two-part selector, so width and min-width went on losing
+     while max-width, which the theme does not set, went on winning: the
+     caption came out at its own natural one-line width, centred, far wider
+     than the picture. Do not shorten this back to .sc-plate--cap figcaption. */
+  figure.sc-plate.sc-plate--cap > figcaption {
+                           width: 0 !important; min-width: 100% !important;
+                           max-width: none !important;
                            margin-top: .9rem; font-size: 14px; line-height: 1.5;
                            color: var(--gray); }
 
@@ -203,39 +336,14 @@
      clip that covers the screen, and they can only do that while the rail is not
      a stacking context. Its ordinary copy is unpositioned, so that still leaves
      it passing behind the stage. */
-  .sc-rail { padding: 0 6vw 0 5vw; position: relative; }
+  .sc-rail { padding: 6vh 6vw 0 5vw; position: relative; }
 
-  .sc-masthead { padding-top: 20vh; margin-bottom: 72vh; }
-  /* Byline markup mirrors the live site's .entry-meta / .byline / .author vcard
-     classes so the theme's own styles apply once embedded. When the parent
-     snippet exists it relays real postMeta and overrides this. */
-  .entry-title   { font-family: var(--font-heading); font-weight: 700;
-                   font-size: clamp(34px, 4.2vw, 58px); line-height: 1.05;
-                   margin: 0 0 .7rem; }
-  .entry-subhead { font-weight: 400; font-size: clamp(19px, 2vw, 24px);
-                   line-height: 1.4; margin: 0 0 1.8rem; }
-  .entry-meta    { display: flex; align-items: center; gap: .75rem;
-                   font-size: 15px; color: var(--gray); }
-  .entry-meta .avatar { display: block; width: 44px; height: 44px;
-                        border-radius: 50%; }
-  /* A second byline brings a second photograph. The two sit closer to each
-     other than to the words, so they read as one pair of authors rather than
-     as two bylines side by side. */
-  .entry-meta .author-avatar + .author-avatar { margin-left: calc(.3rem - .75rem); }
-  .entry-meta .author a { color: var(--teal); font-weight: 600;
-                          text-decoration: none; }
-  .entry-meta .author a:hover { text-decoration: underline; }
-  /* The byline and the credits under it are one group, only as wide as the
-     wider of the two, so the credits can be centred on the byline rather than
-     on the column — which is set left, like everything else in the masthead,
-     and so is the byline itself. Capped at the column's width, so a long
-     credit wraps rather than running out of it. */
-  .entry-byline  { width: fit-content; max-width: 100%; }
-  /* The credits that follow the byline: the same grey line, set under it
-     rather than beside it, and centred on it. */
-  .entry-credits { margin: .6rem 0 0; text-align: center;
-                   font-size: 14px; line-height: 1.5; color: var(--gray); }
-  .entry-credits p { margin: 0; }
+  /* The headline, the dek and the byline are the post's own, rendered by
+     WordPress above this block, so the piece carries no masthead and no rule
+     for one. Nothing here may be named .entry-title, .entry-meta or
+     .entry-credits again: those are the theme's class names on the real
+     header a few hundred pixels up the page, and a rule for one of them here
+     would reach it and restyle the post's byline. */
 
   /* The copy in the two tracks reads as an ordinary story: paragraphs set at a
      normal article gap and the reader is carried by the sentences, not by a
@@ -290,7 +398,25 @@
      plate because it has to cover the copy column too, so it sits above the
      stage at 3 — 4 while it is the sheet arriving — and the copy above that
      at 5. It is one of the screens below: see .sc-screen. */
-  .sc-montage { position: fixed; inset: 0; z-index: 3; background: var(--navy);
+  /* margin: 0 is load-bearing, and !important because the theme sets the
+     margin it is cancelling. These are fixed with inset: 0 and no height of
+     their own, so a margin does not push them around — it shrinks them: the
+     used height comes out as the window less the margins, and the box sits
+     inset by the top one. WordPress puts a block gap on the direct children
+     of a post's content, 2rem by default, so this layer arrived 32px short at
+     the top and 32px short at the foot, which on the clip reads as black
+     bands above and below the picture. The plates never had it because they
+     are <figure> elements and already carried margin: 0 to cancel the
+     browser's own.
+     max-width and max-height go with it, and they are why the margin alone
+     was not enough: the theme also caps a block child's width and then
+     centres what is left with margin: auto. Zeroing the margin took the
+     centring away and left the cap, so the layer stayed narrow and went to
+     the left edge instead of the middle. A fixed layer that is the window
+     has to refuse all three. */
+  .sc-montage { position: fixed; inset: 0; margin: 0 !important;
+             max-width: none !important; max-height: none !important;
+             z-index: 3; background: var(--navy);
              opacity: 0; transition: opacity .8s ease; pointer-events: none; }
   .sc-montage.sc-is-visible { opacity: 1; }
   .sc-montage video { display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -311,7 +437,12 @@
      crossfade. Copy crosses it, then it is empty, then the photographs come and
      go on it one beat at a time. It is white because what it opens onto is the
      sheet the copy column is already on. */
-  .sc-screen { position: fixed; inset: 0; z-index: 3; background: #fff;
+  /* Same margin: 0, same reason — see the note on .sc-montage. On a white
+     sheet it showed as nothing at all, which is worse: the sheets have been
+     32px short at both ends the whole time and there was no way to see it. */
+  .sc-screen { position: fixed; inset: 0; margin: 0 !important;
+            max-width: none !important; max-height: none !important;
+            z-index: 3; background: #fff;
             opacity: 0; transition: opacity .8s ease; pointer-events: none; }
   .sc-screen.sc-is-visible { opacity: 1; }
 
@@ -334,8 +465,16 @@
      first is something the reader sees rather than has to notice. */
   .sc-shot { grid-row: 1; margin: 0;
           opacity: 0; transition: opacity .55s ease, transform .55s ease; }
-  .sc-shot--left  { grid-column: 1; transform: translateX(-3vw); }
-  .sc-shot--right { grid-column: 2; transform: translateX(3vw); }
+  /* Held to the width the picture is held to, for the reason the plate's
+     track is: the figure is sized by what is in it, so a caption that keeps a
+     width of its own would size it by its longest line and carry it past its
+     half of the window. Where the caption goes zero wide this is a cap on
+     nothing — the figure is the picture, and the picture is already inside
+     it. */
+  .sc-shot--left  { grid-column: 1; transform: translateX(-3vw);
+                 max-width: 38vw; }
+  .sc-shot--right { grid-column: 2; transform: translateX(3vw);
+                 max-width: 38vw; }
   /* The one that comes alone is laid over the sheet the same way a pair is,
      and centred in the window rather than in anything a pair has decided the
      size of. */
@@ -367,7 +506,12 @@
      its own longest line has no say in how wide the figure is — the picture
      decides that — and then the full width of whatever the figure turns out
      to be. */
-  .sc-shot figcaption { width: 0; min-width: 100%;
+  /* Same trick, same !important, and for the same reason — see the note on
+     .sc-plate--cap figcaption. These are on the sheets rather than the stage,
+     so an overflowing one is not clipped; it just runs off the window. */
+  .sc-screen figure.sc-shot > figcaption {
+                     width: 0 !important; min-width: 100% !important;
+                     max-width: none !important;
                      margin-top: .9rem; font-size: 14px; line-height: 1.5;
                      color: var(--gray); }
 
@@ -393,6 +537,11 @@
      a little under a window, so the first picture is the next thing to happen
      once the sheet has gone white. */
   .sc-cue.sc-hold--first { margin-top: 90vh; }
+  /* The first beat of the opening sequence is also where the sheet goes up,
+     now that the introduction is read on the two tracks rather than on one.
+     That would otherwise hand it --screen-gap; it keeps a hold's own gap
+     instead, so the picture arrives exactly where it always did. */
+  .sc-cue.sc-hold--meets { margin-top: 110vh; }
   /* The last beat of a sheet: the white it holds before it lifts. Short,
      because what comes before it is the end of a run of copy rather than a
      photograph needing room to be looked at — the white is a breath, not a
@@ -454,10 +603,6 @@
      anything. */
   .sc-cue.sc-section-head--break { margin-top: 8vh; }
 
-  /* The phone's copy of the opening caption. See the markup: off a phone the
-     plate carries its own and this one is not in the page. */
-  .sc-hero-caption { display: none; }
-
   /* What the piece ends on, after the last line of it: the small grey line the
      byline's own credits are set in, at the measure the copy is set in — it
      takes .sc-plain for that, and for the raised level, since the sheet is still
@@ -467,7 +612,10 @@
      shorthand here would set that back to nothing — this rule is the later of
      the two — and leave the credits sitting in the right-hand track while
      every line above them is centred on the screen. */
-  .sc-end-credits { margin-top: 3.4rem; margin-bottom: 55vh;
+  /* Written with .sc-cue so it outweighs .sc-cue.sc-screen-turn, which this
+     line picks up for being the cue that takes the sheet off, and which would
+     otherwise put a screen and a third of empty rail above it. */
+  .sc-cue.sc-end-credits { margin-top: 3.4rem; margin-bottom: 55vh;
                  font-size: 14px; line-height: 1.6; color: var(--gray); }
 
   /* A tail where a chapter ends the piece. Where copy follows, the gap that cue
@@ -486,57 +634,24 @@
        screen instead of pinning. As a block its containing block is the whole
        piece, so it can hold the top of the window for all of it. */
     .sc-piece { display: block; }
-    /* The piece opens on the photograph alone, the size of the screen, and the
-       screen is what it keeps: the stage is pinned from the first pixel and
-       the opening rides up over it. Over the copy, so the copy passes behind
-       it rather than across it — the rail's own raised levels, the cards and
-       the full-window paragraphs, are 5.
-       The box it holds in the flow is a window tall for the whole piece. What
-       changes after the opening is the band inside it, and only that: giving
-       the box itself back its 48vh would shorten the page under the reader
-       and take their place with it. */
+    /* The picture is a band at the top with the copy reading under it, which
+       is the shape the whole piece is in now that it no longer opens on a
+       photograph of its own. The box the column holds in the flow is still a
+       window tall, so the page under the reader is the length it always was;
+       the band inside it is what is 52vh. Over the copy, so the copy passes
+       behind it rather than across it — the rail's own raised levels, the
+       cards and the full-window paragraphs, are 5. */
     .sc-stage-col { position: sticky; top: 0; height: 100vh; z-index: 6;
                  background: none; }
-    .sc-stage     { background: var(--navy); }
-    /* From the headline onwards the picture is a band at the top with the copy
-       reading under it, which is the shape the rest of the piece is in. The
-       switch is made while the white sheet covers the window, so it is never
-       seen; below the band the column is empty and whatever is behind it
-       shows through. */
-    body.sc-past-masthead .sc-stage { height: 52vh; }
-    /* Nothing is cropped to fit: the picture keeps the shape it was taken in
-       and is centred in the window, which is all that is on the screen. Its
-       caption is in the rail instead, so it can scroll. Both classes are named
-       so these beat the captioned-plate sizes further down whatever order they
-       end up in — .sc-plate--cap img carries the same weight on its own. */
-    .sc-plate--cap.sc-plate--hero { padding: 0; }
-    .sc-plate--cap.sc-plate--hero img { max-height: 100vh; max-width: 100vw; }
-    .sc-plate--cap.sc-plate--hero figcaption { display: none; }
+    .sc-stage     { height: 52vh; background: var(--navy); }
     /* Except where something is meant to be over the stage: a white sheet,
-       which covers the window whole. */
-    body.sc-on-sheet .sc-stage-col { z-index: 2; }
-    .sc-rail { padding: 0 7vw; }
-    /* The caption first and the headline after it, each on its own white, each
-       crossing the picture on its own — the caption is gone off the top before
-       the headline is up from the foot, with the photograph alone on the
-       screen in between, so they are read one at a time rather than as a
-       column of two. That is what the gap under the caption is: a window of it
-       and a little more, since the headline starts arriving a window below the
-       caption's own foot. White because the type has to stay legible wherever
-       on the photograph it happens to be, and full width because the rail's
-       padding is given back by the negative margin and taken again as the
-       panel's own. Raised over the stage, which everything else in the rail
-       passes behind. */
-    .sc-hero-caption { display: block; position: relative; z-index: 7;
-                    background: #fff; margin: 0 -7vw 110vh; padding: .8rem 7vw;
-                    font-size: 13px; line-height: 1.5; color: var(--gray); }
-    .sc-masthead { position: relative; z-index: 7; background: #fff;
-                margin: 0 -7vw 12vh; padding: 3vh 7vw 4vh; }
-    /* The intro copy takes the ordinary turn's gap here, which it did not have
-       to when the photograph scrolled away with the headline and left white
-       behind it. The photograph stays now, so the copy has to wait out the
-       sheet coming up over it rather than arrive on top of a picture.
-       — see .sc-cue.sc-screen-turn, which the first of it picks up for being one. */
+       which covers the window whole — or the blank plate the introduction is
+       read against, where the band has nothing on it and the copy wants the
+       screen. Below the band the column is empty either way and whatever is
+       behind it shows through. */
+    body.sc-on-sheet .sc-stage-col,
+    body.sc-blank    .sc-stage-col { z-index: 2; }
+    .sc-rail { padding: 6vh 7vw 0; }
     .sc-para { max-width: none; }
     .sc-card { max-width: none; }
     /* One column, so the rail already starts at the left edge: only its own
@@ -553,16 +668,16 @@
     .sc-plate--cap { grid-template-columns: minmax(0, 1fr); justify-items: center; }
     .sc-plate--cap img { max-height: 36vh; max-width: 86vw; }
     .sc-plate--cap--small img { max-height: 32vh; }
-    .sc-plate--cap figcaption { width: auto; min-width: 0; justify-self: stretch;
-                             font-size: 13px; }
+    figure.sc-plate.sc-plate--cap > figcaption {
+                             width: auto !important; min-width: 0 !important;
+                             justify-self: stretch; font-size: 13px; }
     /* A photograph on the pinned band is a panel over the copy rather than a
        page of its own, so it sits on the stage's navy and its caption is set
-       in a white box under it. The opening photograph is not one of these: it
-       is the top of the page, with the headline under it on the same white. */
-    .sc-plate--cap:not(.sc-plate--hero) { background: var(--navy); }
-    .sc-plate--cap:not(.sc-plate--hero) figcaption { background: #fff;
-                                               padding: .5rem .7rem;
-                                               margin-top: .7rem; }
+       in a white box under it. */
+    .sc-plate--cap { background: var(--navy); }
+    figure.sc-plate.sc-plate--cap > figcaption { background: #fff;
+                                padding: .5rem .7rem;
+                                margin-top: .7rem; }
     /* Side by side on a phone leaves two postage stamps, so a pair stacks: a
        row each, the picture centred on the full width rather than held to a
        half of it, and the caption set to that width instead of the picture's
@@ -574,8 +689,8 @@
 
     .sc-shot-pair { grid-template-columns: minmax(0, 1fr);
                  justify-items: stretch; row-gap: 3vh; padding-inline: 7vw; }
-    .sc-shot--left  { grid-row: 1; grid-column: 1; }
-    .sc-shot--right { grid-row: 2; grid-column: 1; }
+    .sc-shot--left  { grid-row: 1; grid-column: 1; max-width: none; }
+    .sc-shot--right { grid-row: 2; grid-column: 1; max-width: none; }
     /* The first picture of a sequence comes up while the copy before it is
        still going off the top, rather than waiting out a screen of white after
        it: stacked, it arrives at the foot of the window, which is the other
@@ -598,9 +713,110 @@
     .sc-cue.sc-rise { margin-top: 30vh; }
     .sc-shot img { max-height: 32vh; max-width: 86vw; margin-inline: auto; }
     .sc-shot--solo img { max-height: 40vh; max-width: 86vw; }
-    .sc-shot figcaption { width: auto; min-width: 0; font-size: 13px; }
-    .entry-title { font-size: clamp(30px, 8vw, 42px); }
+    .sc-screen figure.sc-shot > figcaption {
+                       width: auto !important; min-width: 0 !important;
+                       font-size: 13px; }
 
+  }
+
+  /* ---- paper ----
+     A scrollytelling piece has nothing paper can use: the stage is pinned to
+     a window that does not exist, the sheets are fixed layers covering it,
+     and the gaps between the cues are scroll rather than space — a window and
+     a half of nothing between one paragraph and the next. Printed as it
+     stands, a reader gets whatever happened to be on the screen at the moment
+     they pressed print, lying on top of everything else, with pages of white
+     between the lines.
+     So print flattens it back into an article: one column, every photograph
+     in the flow at its natural size, the map gone, the scroll gaps gone. It
+     is the same words in the same order, read the way a story is read.
+     Nothing here affects the screen. */
+  @media print {
+    /* The clip that contains the theme's off-canvas menu is a screen
+       measure; on paper nothing is positioned, so let it all through. */
+    #content.site-content { overflow: visible !important; }
+    #wpadminbar, .mobile-sidebar { display: none !important; }
+
+    /* Out of the two tracks and into one column. */
+    .sc-piece { display: block !important; width: auto !important;
+             max-width: none !important; margin: 0 !important; }
+    .sc-rail { padding: 0 !important; }
+
+    /* The stage stops holding the window and becomes a run of figures. */
+    .sc-stage-col { position: static !important; height: auto !important;
+                 z-index: auto !important; background: none !important; }
+    .sc-stage { height: auto !important; overflow: visible !important;
+             background: none !important; }
+
+    /* The map does not print. A satellite basemap comes out as a grey slab on
+       most printers, and its key and title would be describing something that
+       is not on the page. The clip goes for the same reason: a video has no
+       still to give, and its poster is a frame the reader never chose. */
+    #sc-map, .sc-legend, .sc-map-title, .sc-montage { display: none !important; }
+    /* The blank plate is the white the introduction is read against, which on
+       paper is the paper. */
+    #sc-plate-blank { display: none !important; }
+
+    /* Every photograph prints, whatever was on the screen when print was
+       pressed. On the screen the plates and the sheets are shown and hidden
+       by opacity and by classes the scroll puts on; here that state means
+       nothing, so all of it is overruled. */
+    .sc-plate, .sc-screen, .sc-shot, .sc-shot-pair {
+      position: static !important; opacity: 1 !important;
+      transform: none !important; }
+    .sc-screen { background: none !important; }
+    body.sc-shots-up .sc-plain { opacity: 1 !important; }
+
+    .sc-plate--cap { display: block !important; padding: 0 !important;
+                  background: none !important; }
+    .sc-plate img, .sc-shot img {
+      width: auto !important; height: auto !important;
+      max-width: 100% !important; max-height: none !important;
+      object-fit: contain !important; padding: 0 !important;
+      margin: 0 0 .5em !important; }
+    .sc-shot-pair { display: block !important; padding: 0 !important; }
+    .sc-shot { max-width: none !important; margin: 0 0 1.4em !important; }
+    .sc-rail-figure, .sc-rail-figures { max-width: none !important;
+                                  margin: 1.2em 0 !important; }
+    .sc-rail-figures { display: block !important; }
+
+    /* The captions go back to being ordinary lines under ordinary pictures:
+       no zero-width trick, no white box, no cap. */
+    figure.sc-plate.sc-plate--cap > figcaption,
+    .sc-screen figure.sc-shot > figcaption,
+    .sc-rail-figure figcaption {
+      width: auto !important; min-width: 0 !important; max-width: none !important;
+      background: none !important; padding: 0 !important;
+      margin-top: .4em !important; }
+
+    /* The scroll a cue carries is time, not space: a beat lasts a window and
+       a half because that is how long the reader takes to get there. On paper
+       it is just blank. The empty beats go altogether — they have no copy in
+       them, they exist to be scrolled through. */
+    .sc-hold { display: none !important; }
+    .sc-cue { margin-top: 0 !important; margin-bottom: 0 !important;
+           padding-bottom: 0 !important; }
+    .sc-plain { position: static !important; width: auto !important;
+             margin-left: 0 !important; padding-inline: 0 !important; }
+    .sc-para, .sc-card { margin: 0 0 1em !important; max-width: none !important; }
+    /* A card is a panel over a film. On paper it is a paragraph. */
+    .sc-card { background: none !important; box-shadow: none !important;
+            color: inherit !important; padding: 0 !important; }
+    .sc-section-head { margin: 1.6em 0 .5em !important; }
+    .sc-section-head.sc-card { margin: 1.6em 0 .5em !important; }
+
+    /* Set for paper rather than for a screen. */
+    .sc-piece, .sc-screen { color: #000; }
+    .sc-para, .sc-card { font-size: 10.5pt; line-height: 1.5; }
+    .sc-section-head { font-size: 15pt; }
+    figcaption { font-size: 8.5pt !important; line-height: 1.35;
+              color: #444 !important; }
+    .sc-cue.sc-end-credits { font-size: 8.5pt !important; color: #444 !important;
+                   margin-top: 1.6em !important; }
+
+    /* Nothing that reads as one thing is split across two pages. */
+    figure, .sc-rail-figures { break-inside: avoid; page-break-inside: avoid; }
+    h2 { break-after: avoid; page-break-after: avoid; }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -617,17 +833,21 @@
 
 <div class="sc-piece">
 
-  <!-- LEFT TRACK: pinned visual. The opening photograph, then the map. -->
+  <!-- LEFT TRACK: pinned visual. White while the introduction is read, then
+       the photographs, then the map. -->
   <div class="sc-stage-col">
     <div class="sc-stage">
       <div id="sc-map"></div>
 
-      <!-- Visible from the start, so the map is never glimpsed before JS runs. -->
-      <figure class="sc-plate sc-plate--cap sc-plate--hero sc-is-visible" id="sc-plate-opener">
-        <img src="https://signalcleveland.org/wp-content/uploads/2026/12/FINAL-Cleveland-Closed-Schools-Population-18-scaled.jpg"
-             alt="" width="2048" height="2560" loading="eager" decoding="async">
-        <figcaption>A sign on the South High School building advertises the school’s final graduation in 2010.</figcaption>
-      </figure>
+      <!-- The introduction is read against this: an empty white plate, which
+           is a plate like any other and so crossfades to the photographs and
+           the map the same way they do. It is what the piece opens on, and it
+           is visible from the start so the map is never glimpsed before JS
+           runs. The copy over it is full-window, so on a wide screen the white
+           of this and the white of the rail are one sheet to look at — but it
+           is on the stage rather than fixed over the window, which is what
+           leaves the post's own headline and byline on the screen above it. -->
+      <div class="sc-plate sc-is-visible" id="sc-plate-blank"></div>
 
       <figure class="sc-plate sc-plate--cap sc-plate--cap--small" id="sc-plate-mcmichael">
         <img src="https://signalcleveland.org/wp-content/uploads/2026/12/FINAL-Cleveland-Closed-Schools-Population-10-scaled.jpg"
@@ -675,55 +895,30 @@
        the two labelled schools. -->
   <div class="sc-rail">
 
-    <!-- The opening photograph's caption again, for the phone, where the
-         picture holds the whole screen and the caption rides up over it
-         instead of sitting under it. Exactly one of the two is ever in the
-         page: this one is display:none off a phone, the plate's own is
-         display:none on one. If the wording changes, it changes twice. -->
-    <p class="sc-hero-caption">A sign on the South High School building advertises the school’s final graduation in 2010.</p>
+    <!-- The piece opens on the two tracks with nothing on the stage but
+         white, so the post's own headline and byline are still on the screen
+         above the first line rather than under a sheet. The white sheet goes
+         up at the first photograph, which needs the whole window, and stays
+         up to the end of the introduction: pictures, copy, more pictures, then
+         the rest of the copy. Going up is invisible — white arriving over
+         white — and by then the post's header is screens behind. The stage is
+         covered the whole way after that, which is where it takes the map on
+         and where the squares wait until the sheet has lifted. -->
+    <p class="sc-cue sc-para sc-plain sc-lead" data-view="city" data-squares="off" data-tracts="off" data-screen="track" data-plate="blank" data-shot="none">Audubon Junior High School looms just beyond the sprawling green fields and basketball courts at Luke Easter Park.</p>
 
-    <header class="sc-cue sc-masthead" data-view="city" data-squares="off" data-tracts="off" data-screen="track" data-plate="opener">
-      <h1 class="entry-title">How closing a school changes a community</h1>
-      <p class="entry-subhead">Old buildings, faded bricks and the fallout of a school closure</p>
-      <div class="entry-byline">
-        <div class="entry-meta">
-          <span class="author-avatar"><img alt="Avatar photo" class="avatar avatar-80 photo" width="80" height="80"
-            src="https://signalcleveland.org/wp-content/uploads/2025/10/cropped-HeadShot-Street-Sense-Franzi-rotated-1-80x80.jpeg"
-            srcset="https://signalcleveland.org/wp-content/uploads/2025/10/cropped-HeadShot-Street-Sense-Franzi-rotated-1-160x160.jpeg 2x"></span>
-          <span class="author-avatar"><img alt="Avatar photo" class="avatar avatar-80 photo" width="80" height="80"
-            src="https://signalcleveland.org/wp-content/uploads/2025/07/cropped-Mikey_SelfPortrait-1-80x80.jpg"
-            srcset="https://signalcleveland.org/wp-content/uploads/2025/07/cropped-Mikey_SelfPortrait-1-160x160.jpg 2x"></span>
-          <span class="byline"><span>by</span> <span class="author vcard"><a class="url fn n" href="https://signalcleveland.org/author/fwild/">Franziska Wild</a></span> and <span class="author vcard"><a class="url fn n" href="https://signalcleveland.org/author/mindriolo/">Michael Indriolo</a></span></span>
-        </div>
-        <div class="entry-credits">
-          <p>Photos by Michael Indriolo/Signal Cleveland and Catchlight Local</p>
-        </div>
-      </div>
-    </header>
+    <p class="sc-cue sc-para sc-plain" data-view="city" data-squares="off" data-tracts="off" data-screen="track" data-plate="blank" data-shot="none">All summer long, the park hosts family reunions, barbecues, roller skating parties and lemonade stands. And Audubon, long vacant, slowly falls apart in the background. Neighbors say they shudder to think what it looks like inside.</p>
 
-    <!-- The piece opens on a white sheet over both tracks and stays on it to
-         the end of the introduction: copy, a pair of photographs, copy again,
-         three more photographs, then the rest of the copy. Nothing of the
-         stage is wanted until the map, so it is covered for all of it. The
-         stage is behind it the whole way, which is where it swaps the opening
-         photograph for the map — covered, rather than crossfading in front of
-         the reader as the headline leaves — and where the squares wait until
-         the sheet has lifted. -->
-    <p class="sc-cue sc-para sc-plain sc-lead" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="opener" data-shot="none">Audubon Junior High School looms just beyond the sprawling green fields and basketball courts at Luke Easter Park.</p>
+    <p class="sc-cue sc-para sc-plain" data-view="city" data-squares="off" data-tracts="off" data-screen="track" data-plate="blank" data-shot="none">It has sat in limbo since it closed in 2010. That year, Cleveland began a wave of closures that shuttered 21 schools by 2011. All but one were east of the Cuyahoga River.</p>
 
-    <p class="sc-cue sc-para sc-plain" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="opener" data-shot="none">All summer long, the park hosts family reunions, barbecues, roller skating parties and lemonade stands. And Audubon, long vacant, slowly falls apart in the background. Neighbors say they shudder to think what it looks like inside.</p>
-
-    <p class="sc-cue sc-para sc-plain" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="opener" data-shot="none">It has sat in limbo since it closed in 2010. That year, Cleveland began a wave of closures that shuttered 21 schools by 2011. All but one were east of the Cuyahoga River.</p>
-
-    <p class="sc-cue sc-para sc-plain" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="opener" data-shot="none">This summer — after the school board closed another 18 schools, mostly on the East Side — we decided to look back at the aftermath of those earlier choices. We wanted to know: What changed in those neighborhoods after their schools closed?</p>
+    <p class="sc-cue sc-para sc-plain" data-view="city" data-squares="off" data-tracts="off" data-screen="track" data-plate="blank" data-shot="none">This summer — after the school board closed another 18 schools, mostly on the East Side — we decided to look back at the aftermath of those earlier choices. We wanted to know: What changed in those neighborhoods after their schools closed?</p>
 
     <!-- The photographs have no copy to read, so each beat of them is an empty
          cue, and the gap above one is how long the beat before it holds. -->
-    <div class="sc-cue sc-hold sc-hold--meets" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="opener" data-shot="left" aria-hidden="true"></div>
+    <div class="sc-cue sc-hold sc-hold--meets" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="blank" data-shot="left" aria-hidden="true"></div>
 
-    <div class="sc-cue sc-hold sc-hold--joins" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="opener" data-shot="pair" aria-hidden="true"></div>
+    <div class="sc-cue sc-hold sc-hold--joins" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="blank" data-shot="pair" aria-hidden="true"></div>
 
-    <div class="sc-cue sc-hold sc-hold--out" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="opener" data-shot="pair-out" aria-hidden="true"></div>
+    <div class="sc-cue sc-hold sc-hold--out" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="blank" data-shot="pair-out" aria-hidden="true"></div>
 
     <!-- The sheet empties, and only then does the copy come back onto it: the
          beat below takes the pair off, and .rise holds the first line off the
@@ -731,39 +926,39 @@
          the white it crosses is the white the column is on anyway — so the
          photographs and the reading are one run, and the stage stays covered
          behind them. -->
-    <div class="sc-cue sc-hold sc-hold--clear" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="opener" data-shot="none" aria-hidden="true"></div>
+    <div class="sc-cue sc-hold sc-hold--clear" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="blank" data-shot="none" aria-hidden="true"></div>
 
-    <p class="sc-cue sc-para sc-plain sc-rise" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="opener" data-shot="none">We knocked on doors, attended block club meetings, analyzed census data and reviewed property records. We spent time with about 30 neighbors who still live near these schools — and in some cases attended them as children.</p>
+    <p class="sc-cue sc-para sc-plain sc-rise" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="blank" data-shot="none">We knocked on doors, attended block club meetings, analyzed census data and reviewed property records. We spent time with about 30 neighbors who still live near these schools — and in some cases attended them as children.</p>
 
-    <p class="sc-cue sc-para sc-plain" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="opener" data-shot="none">Census data shows that, after the 2010 closures, population fell steeply in the places where schools closed even as decades of declines leveled out county-wide. But numbers can’t tell the whole story.</p>
+    <p class="sc-cue sc-para sc-plain" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="blank" data-shot="none">Census data shows that, after the 2010 closures, population fell steeply in the places where schools closed even as decades of declines leveled out county-wide. But numbers can’t tell the whole story.</p>
 
-    <p class="sc-cue sc-para sc-plain" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="opener" data-shot="none">The people who stayed can.</p>
+    <p class="sc-cue sc-para sc-plain" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="blank" data-shot="none">The people who stayed can.</p>
 
-    <p class="sc-cue sc-para sc-plain" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="opener" data-shot="none">They told us these buildings attracted vandalism, theft and illegal dumping. And they pointed to them as evidence that people with power didn’t care about their neighborhoods.</p>
+    <p class="sc-cue sc-para sc-plain" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="blank" data-shot="none">They told us these buildings attracted vandalism, theft and illegal dumping. And they pointed to them as evidence that people with power didn’t care about their neighborhoods.</p>
 
-    <div class="sc-cue sc-hold sc-hold--meets" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="opener" data-shot="two-left" aria-hidden="true"></div>
+    <div class="sc-cue sc-hold sc-hold--meets" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="blank" data-shot="two-left" aria-hidden="true"></div>
 
-    <div class="sc-cue sc-hold sc-hold--joins" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="opener" data-shot="two-pair" aria-hidden="true"></div>
+    <div class="sc-cue sc-hold sc-hold--joins" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="blank" data-shot="two-pair" aria-hidden="true"></div>
 
-    <div class="sc-cue sc-hold sc-hold--out" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="opener" data-shot="two-pair-out" aria-hidden="true"></div>
+    <div class="sc-cue sc-hold sc-hold--out" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="blank" data-shot="two-pair-out" aria-hidden="true"></div>
 
     <!-- The pair goes and the copy comes onto the white it leaves, the same
          beats as above. -->
-    <div class="sc-cue sc-hold sc-hold--clear" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="opener" data-shot="none" aria-hidden="true"></div>
+    <div class="sc-cue sc-hold sc-hold--clear" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="blank" data-shot="none" aria-hidden="true"></div>
 
-    <p class="sc-cue sc-para sc-plain sc-rise" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="opener" data-shot="none">Down the block from Audubon, Clarice Washington pushed aside the wire gate she uses to keep groundhogs out and invited us onto her porch. White yucca blossoms stood out in the front garden.</p>
+    <p class="sc-cue sc-para sc-plain sc-rise" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="blank" data-shot="none">Down the block from Audubon, Clarice Washington pushed aside the wire gate she uses to keep groundhogs out and invited us onto her porch. White yucca blossoms stood out in the front garden.</p>
 
-    <p class="sc-cue sc-para sc-plain" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="opener" data-shot="none">She’s lived in the house for nearly 40 years. Audubon sits up the block, and another vacant school, Mt. Auburn Elementary, stands right across the street. She long ago gave up on either building being used again.</p>
+    <p class="sc-cue sc-para sc-plain" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="blank" data-shot="none">She’s lived in the house for nearly 40 years. Audubon sits up the block, and another vacant school, Mt. Auburn Elementary, stands right across the street. She long ago gave up on either building being used again.</p>
 
-    <p class="sc-cue sc-para sc-plain" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="opener" data-shot="none">This time, the city and district say they’re taking a different approach to the buildings left behind. One meant to leave fewer empty and in disrepair.</p>
+    <p class="sc-cue sc-para sc-plain" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="blank" data-shot="none">This time, the city and district say they’re taking a different approach to the buildings left behind. One meant to leave fewer empty and in disrepair.</p>
 
-    <p class="sc-cue sc-para sc-plain" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="opener" data-shot="none">But, when we asked people about their schools, they just didn’t talk about the buildings.</p>
+    <p class="sc-cue sc-para sc-plain" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="blank" data-shot="none">But, when we asked people about their schools, they just didn’t talk about the buildings.</p>
 
-    <p class="sc-cue sc-para sc-plain" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="opener" data-shot="none">Block club members recounted the basketball legends who used to play pickup in the parking lot. One grandmother showed us pictures of the teacher who saw potential in the little girls who kept getting into fights.</p>
+    <p class="sc-cue sc-para sc-plain" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="blank" data-shot="none">Block club members recounted the basketball legends who used to play pickup in the parking lot. One grandmother showed us pictures of the teacher who saw potential in the little girls who kept getting into fights.</p>
 
-    <p class="sc-cue sc-para sc-plain" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="opener" data-shot="none">Doreen Bickerstaff grew up down the street from East High and graduated in 1978. As she and her neighbors reminisced, one of them began to sing the fight song. “To your standards we’ll be ever true; loyal gold and royal blue.”</p>
+    <p class="sc-cue sc-para sc-plain" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="blank" data-shot="none">Doreen Bickerstaff grew up down the street from East High and graduated in 1978. As she and her neighbors reminisced, one of them began to sing the fight song. “To your standards we’ll be ever true; loyal gold and royal blue.”</p>
 
-    <p class="sc-cue sc-para sc-plain" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="opener" data-shot="none">“As kids, we felt safe, loved and that sense of community,” she said. “The school was the anchor.”</p>
+    <p class="sc-cue sc-para sc-plain" data-view="city" data-squares="off" data-tracts="off" data-screen="open" data-plate="blank" data-shot="none">“As kids, we felt safe, loved and that sense of community,” she said. “The school was the anchor.”</p>
 
     <figure class="sc-rail-figure sc-plain">
       <img src="https://signalcleveland.org/wp-content/uploads/2026/12/FINAL-Cleveland-Closed-Schools-Population-6-scaled.jpg"
@@ -1035,9 +1230,16 @@
 
     <p class="sc-cue sc-para sc-plain" data-view="city" data-squares="on" data-tracts="off" data-screen="mid">But no matter how well she tends her white yucca blossoms and black-eyed susans, the school across the street remains an eyesore.</p>
 
-    <p class="sc-cue sc-para sc-plain" data-view="city" data-squares="on" data-tracts="off" data-screen="mid">It’s also a refuge for the neighborhood groundhogs. Sitting on her porch in the evenings, she watches them chase each other through the schoolyard, where many years ago, kids used to romp.</p>
+    <p class="sc-cue sc-para sc-plain" data-view="city" data-squares="off" data-tracts="off" data-screen="mid" data-plate="blank">It’s also a refuge for the neighborhood groundhogs. Sitting on her porch in the evenings, she watches them chase each other through the schoolyard, where many years ago, kids used to romp.</p>
 
-    <p class="sc-end-credits sc-plain">Data analysis by Cid Standifer, layout and web design by Emma Sedlak, editing by Rachel Dissell and copy-editing by Mary Ellen Huesken.</p>
+    <!-- The last cue in the piece, and the only job it has beyond being read
+         is to take the sheet off. A sheet is fixed over the whole window, so
+         one left up goes on covering the window after the story has ended —
+         the site's footer, its campaign, everything below. The stage went
+         white a paragraph ago, under the sheet, so the lift reveals white and
+         nothing moves on the screen; all that changes is that the page below
+         is the page again. -->
+    <p class="sc-cue sc-end-credits sc-plain" data-view="city" data-squares="off" data-tracts="off" data-screen="track" data-plate="blank">Data analysis by Cid Standifer, layout and web design by Emma Sedlak, editing by Rachel Dissell and copy-editing by Mary Ellen Huesken.</p>
 
   </div>
 </div>
@@ -1117,6 +1319,16 @@
 // redeclaration, which is an error that stops both scripts rather than just
 // one. Nothing here is meant to be reachable from outside, so nothing is
 // returned or hung on the window.
+//
+// There is not one ampersand anywhere below, and that is deliberate.
+// WordPress rewrites a bare ampersand in post content as a numeric character
+// reference. Inside a script that is not an entity, it is six literal
+// characters, so a logical and came back from the post as a syntax error —
+// and a syntax error anywhere in here stops the whole piece, because all of
+// it is this one function: no map, no photographs, nothing. Every logical and
+// is therefore written as a nested if. Do not put one back. It will work
+// locally and break the moment the file is pasted into the post, and the
+// symptom is the whole piece silently missing rather than a line of it.
 (function () {
 
   // Collinwood High School, surveyed off the building: the piece labels it on
@@ -1313,19 +1525,31 @@
   // Cleveland's 177 census tracts as the 2010 census drew them, each carrying
   // the population change it saw over 2000-2010 and then over 2010-2020 as a
   // band: 0 lost a fifth or more, 1 lost 10-20%, 2 lost under 10%, 3 grew, -1
-  // no reading. Both are baked in rather than joined at runtime, so the page
-  // carries no table. The one -1 is tract 9805, which held a single resident in
-  // 2000 and none in 2010: there is no base to take a percentage of, so it
-  // draws no fill on the second map.
+  // no reading. Baked in rather than joined at runtime, so the page carries no
+  // table.
   //
-  // The second band is not all one reading. The twenty tracts a 2010-11 school
-  // closed in take theirs from the reporting table's own pct_change_10_20,
-  // which is the figure the copy quotes; every other tract takes the decennial
-  // census, as both bands otherwise do. The two series do not agree — they are
-  // counted off different base populations — and twelve of the twenty land in
-  // a different band because of it, Longfellow most visibly: 17% by the census
-  // and 37% by the table, which is the number the reader is told. The fill
-  // under the words now says what the words say.
+  // The first band is the decennial census, from
+  // "cleveland_tract_population_2000_2020.csv".
+  //
+  // The second is the reporting table's own pct_change_10_20, from
+  // "GEOID for doorknocking_photos - Cid's Tract Data.csv", for every tract.
+  // It used to be that column for the twenty tracts a 2010-11 school closed in
+  // and the decennial census for everywhere else, which is why the two used to
+  // disagree; it is one series now. All 177 join it on GEOID. The two -1s are
+  // tracts 9801 and 9805, which hold no population in any year and so have no
+  // base to take a percentage of; they draw no fill.
+  //
+  // That column is a FRACTION, not a percentage: -0.3708 is Longfellow losing
+  // 37%. Its two neighbours in the same file, pct_change_10_15 and
+  // pct_change_19_24, are percentages. Read as a percentage it makes every
+  // tract in Cleveland look flat, which is a quiet and very plausible wrong
+  // answer - the map still draws, it just says nothing happened. Check the
+  // units before trusting a rebuild.
+  //
+  // The entries are in the order the boundary file lists them, which is how
+  // the join is keyed: entry i is feature i is that feature's GEOID. Nothing
+  // in the array says which tract it is, so if the geometry is ever rebuilt,
+  // rebuild the numbers in the same pass.
   //
   // The boundaries are the Census Bureau's own, kept beside this file as
   // "cleveland census tracts 2010.json", simplified to ~20 m (12,108 points to
@@ -1336,34 +1560,34 @@
   // Fairfax, Glenville, Slavic Village, Ohio City and Tremont with nothing to
   // colour.
   const TRACTS = [
-    [1,2,[[-81.75598,41.48037],[-81.75345,41.47972],[-81.74320,41.48069],[-81.74323,41.48411],
+    [1,3,[[-81.75598,41.48037],[-81.75345,41.47972],[-81.74320,41.48069],[-81.74323,41.48411],
      [-81.74488,41.48453],[-81.75598,41.48037]]],
     [2,3,[[-81.76903,41.49733],[-81.76891,41.49166],[-81.76858,41.49164],[-81.76874,41.48517],
      [-81.75475,41.48086],[-81.74488,41.48453],[-81.75201,41.48584],[-81.74985,41.49055],[-81.74986,41.49405],
      [-81.75049,41.49387],[-81.75048,41.49420],[-81.75652,41.49476],[-81.76903,41.49733]]],
-    [1,3,[[-81.75166,41.48688],[-81.75201,41.48584],[-81.74323,41.48411],[-81.74320,41.48069],
+    [1,2,[[-81.75166,41.48688],[-81.75201,41.48584],[-81.74323,41.48411],[-81.74320,41.48069],
      [-81.73575,41.48262],[-81.73575,41.48155],[-81.73027,41.48298],[-81.73022,41.49936],[-81.74986,41.49405],
      [-81.74985,41.49055],[-81.75166,41.48688]]],
     [1,3,[[-81.76880,41.47691],[-81.76881,41.47555],[-81.75475,41.48086],[-81.76874,41.48517],
      [-81.76880,41.47691]]],
-    [2,3,[[-81.76891,41.46269],[-81.76892,41.46186],[-81.75871,41.46522],[-81.75872,41.46720],
+    [2,2,[[-81.76891,41.46269],[-81.76892,41.46186],[-81.75871,41.46522],[-81.75872,41.46720],
      [-81.75975,41.46711],[-81.75974,41.46816],[-81.75872,41.46832],[-81.75886,41.47794],[-81.75970,41.47895],
      [-81.76881,41.47555],[-81.76891,41.46269]]],
-    [1,3,[[-81.75974,41.46816],[-81.75974,41.46771],[-81.75805,41.46800],[-81.75250,41.46982],
+    [1,1,[[-81.75974,41.46816],[-81.75974,41.46771],[-81.75805,41.46800],[-81.75250,41.46982],
      [-81.75286,41.47011],[-81.75419,41.46964],[-81.75410,41.47988],[-81.75598,41.48037],[-81.75970,41.47895],
      [-81.75886,41.47794],[-81.75872,41.46832],[-81.75974,41.46816]]],
-    [0,2,[[-81.75974,41.46728],[-81.75872,41.46720],[-81.75871,41.46522],[-81.74743,41.46891],
+    [0,3,[[-81.75974,41.46728],[-81.75872,41.46720],[-81.75871,41.46522],[-81.74743,41.46891],
      [-81.74559,41.47009],[-81.75103,41.47006],[-81.75103,41.47046],[-81.74857,41.47046],[-81.74854,41.47711],
      [-81.75413,41.47707],[-81.75419,41.46964],[-81.75286,41.47011],[-81.75250,41.46982],[-81.75699,41.46826],
      [-81.75974,41.46771],[-81.75974,41.46728]]],
-    [2,2,[[-81.75410,41.47757],[-81.75413,41.47707],[-81.74854,41.47711],[-81.74857,41.47046],
+    [2,3,[[-81.75410,41.47757],[-81.75413,41.47707],[-81.74854,41.47711],[-81.74857,41.47046],
      [-81.75103,41.47046],[-81.75103,41.47006],[-81.74559,41.47009],[-81.74459,41.47053],[-81.74192,41.47075],
      [-81.74188,41.47715],[-81.74340,41.47714],[-81.74341,41.48063],[-81.75345,41.47972],[-81.75410,41.47988],
      [-81.75410,41.47757]]],
     [1,2,[[-81.74545,41.47020],[-81.74114,41.47028],[-81.73574,41.47100],[-81.73488,41.47308],
      [-81.73480,41.47719],[-81.73581,41.47719],[-81.73575,41.48262],[-81.74341,41.48063],[-81.74340,41.47714],
      [-81.74188,41.47715],[-81.74192,41.47075],[-81.74459,41.47053],[-81.74545,41.47020]]],
-    [1,2,[[-81.73579,41.47809],[-81.73581,41.47719],[-81.73480,41.47719],[-81.73488,41.47308],
+    [1,3,[[-81.73579,41.47809],[-81.73581,41.47719],[-81.73480,41.47719],[-81.73488,41.47308],
      [-81.73574,41.47100],[-81.73015,41.47241],[-81.73027,41.48298],[-81.73575,41.48155],[-81.73579,41.47809]]],
     [2,3,[[-81.76897,41.45722],[-81.76898,41.45638],[-81.75885,41.45626],[-81.75865,41.46524],
      [-81.76892,41.46186],[-81.76897,41.45722]]],
@@ -1373,15 +1597,15 @@
     [2,3,[[-81.75948,41.44919],[-81.75942,41.44844],[-81.74846,41.45562],[-81.75340,41.45582],
      [-81.75329,41.46645],[-81.75420,41.46669],[-81.75865,41.46524],[-81.75894,41.45292],[-81.75944,41.45180],
      [-81.75948,41.44919]]],
-    [2,2,[[-81.75420,41.46669],[-81.75329,41.46645],[-81.75340,41.45582],[-81.74981,41.45577],
+    [2,0,[[-81.75420,41.46669],[-81.75329,41.46645],[-81.75340,41.45582],[-81.74981,41.45577],
      [-81.74965,41.46221],[-81.74869,41.46219],[-81.74883,41.46846],[-81.75420,41.46669]]],
     [1,3,[[-81.74969,41.45585],[-81.74846,41.45562],[-81.73858,41.46252],[-81.73910,41.46269],
      [-81.73802,41.46463],[-81.74139,41.46485],[-81.74141,41.46337],[-81.74661,41.46476],[-81.74662,41.46216],
      [-81.74965,41.46221],[-81.74969,41.45585]]],
-    [1,2,[[-81.74886,41.46620],[-81.74869,41.46219],[-81.74662,41.46216],[-81.74661,41.46476],
+    [1,3,[[-81.74886,41.46620],[-81.74869,41.46219],[-81.74662,41.46216],[-81.74661,41.46476],
      [-81.74141,41.46337],[-81.74139,41.46485],[-81.73802,41.46463],[-81.73574,41.47100],[-81.74114,41.47028],
      [-81.74559,41.47009],[-81.74672,41.46923],[-81.74883,41.46846],[-81.74886,41.46620]]],
-    [1,1,[[-81.73910,41.46269],[-81.73455,41.46103],[-81.73167,41.45957],[-81.73016,41.46231],
+    [1,0,[[-81.73910,41.46269],[-81.73455,41.46103],[-81.73167,41.45957],[-81.73016,41.46231],
      [-81.72005,41.46241],[-81.72000,41.46965],[-81.71649,41.46966],[-81.71648,41.47528],[-81.72146,41.47515],
      [-81.72368,41.47474],[-81.73175,41.47188],[-81.73574,41.47100],[-81.73832,41.46367],[-81.73910,41.46269]]],
     [0,1,[[-81.72002,41.46412],[-81.72005,41.46241],[-81.71322,41.46249],[-81.71333,41.46970],
@@ -1397,7 +1621,7 @@
      [-81.70807,41.49908],[-81.70913,41.49780],[-81.71191,41.49731],[-81.71376,41.49337]]],
     [1,1,[[-81.73027,41.48298],[-81.73016,41.47464],[-81.72127,41.47756],[-81.72126,41.48064],
      [-81.72245,41.48064],[-81.72247,41.48609],[-81.72630,41.48510],[-81.72643,41.48398],[-81.73027,41.48298]]],
-    [0,1,[[-81.73016,41.47409],[-81.73015,41.47241],[-81.72515,41.47432],[-81.72227,41.47504],
+    [0,0,[[-81.73016,41.47409],[-81.73015,41.47241],[-81.72515,41.47432],[-81.72227,41.47504],
      [-81.71648,41.47528],[-81.71342,41.47495],[-81.71344,41.47594],[-81.71648,41.47597],[-81.71649,41.47927],
      [-81.71348,41.48034],[-81.71650,41.48413],[-81.71650,41.48547],[-81.71769,41.48516],[-81.71770,41.48732],
      [-81.72247,41.48609],[-81.72245,41.48064],[-81.72126,41.48064],[-81.72127,41.47756],[-81.73016,41.47464],
@@ -1411,13 +1635,13 @@
      [-81.70928,41.49167],[-81.71164,41.49059],[-81.71376,41.49337],[-81.71329,41.49451],[-81.71191,41.49731],
      [-81.70913,41.49780],[-81.70807,41.49908],[-81.70890,41.49972],[-81.71481,41.50730],[-81.73022,41.49936],
      [-81.73036,41.49212]]],
-    [0,1,[[-81.71657,41.47285],[-81.71649,41.46966],[-81.70389,41.46986],[-81.70396,41.47259],
+    [0,0,[[-81.71657,41.47285],[-81.71649,41.46966],[-81.70389,41.46986],[-81.70396,41.47259],
      [-81.70760,41.47256],[-81.70766,41.47499],[-81.70859,41.47729],[-81.71106,41.48120],[-81.71649,41.47927],
      [-81.71648,41.47597],[-81.71344,41.47594],[-81.71342,41.47495],[-81.71648,41.47528],[-81.71657,41.47285]]],
-    [0,1,[[-81.71060,41.48136],[-81.71106,41.48120],[-81.70859,41.47729],[-81.70766,41.47499],
+    [0,2,[[-81.71060,41.48136],[-81.71106,41.48120],[-81.70859,41.47729],[-81.70766,41.47499],
      [-81.70760,41.47256],[-81.70396,41.47259],[-81.70389,41.46986],[-81.69972,41.46993],[-81.69898,41.47717],
      [-81.70052,41.48051],[-81.70196,41.48245],[-81.70208,41.48472],[-81.71060,41.48136]]],
-    [0,2,[[-81.70208,41.48472],[-81.70196,41.48245],[-81.70052,41.48051],[-81.69898,41.47717],
+    [0,3,[[-81.70208,41.48472],[-81.70196,41.48245],[-81.70052,41.48051],[-81.69898,41.47717],
      [-81.69972,41.46993],[-81.69693,41.46996],[-81.69455,41.47902],[-81.69469,41.48440],[-81.69777,41.48440],
      [-81.69783,41.48663],[-81.70208,41.48472]]],
     [1,3,[[-81.70048,41.48793],[-81.70047,41.48766],[-81.69831,41.48828],[-81.69677,41.48834],
@@ -1437,7 +1661,7 @@
      [-81.67898,41.47437],[-81.67876,41.47493],[-81.67976,41.47662],[-81.68155,41.47634],[-81.68120,41.47753],
      [-81.68927,41.47741],[-81.68917,41.47607],[-81.69129,41.47607],[-81.69135,41.47965],[-81.69454,41.47962],
      [-81.69675,41.47064]]],
-    [1,2,[[-81.70317,41.46987],[-81.70294,41.46177],[-81.69906,41.46183],[-81.69693,41.46996],
+    [1,1,[[-81.70317,41.46987],[-81.70294,41.46177],[-81.69906,41.46183],[-81.69693,41.46996],
      [-81.70317,41.46987]]],
     [1,0,[[-81.70090,41.45679],[-81.70026,41.45681],[-81.69665,41.45855],[-81.69416,41.46130],
      [-81.69401,41.46018],[-81.69090,41.45734],[-81.68805,41.45601],[-81.68731,41.45378],[-81.68773,41.45303],
@@ -1449,7 +1673,7 @@
     [0,2,[[-81.71188,41.45987],[-81.71238,41.45902],[-81.70405,41.45900],[-81.70398,41.45623],
      [-81.70244,41.45637],[-81.70099,41.45663],[-81.70015,41.45786],[-81.69906,41.46183],[-81.70294,41.46177],
      [-81.70306,41.46550],[-81.70739,41.46545],[-81.70822,41.46574],[-81.71188,41.45987]]],
-    [1,2,[[-81.74516,41.44722],[-81.74522,41.44696],[-81.74428,41.44643],[-81.74156,41.44707],
+    [1,3,[[-81.74516,41.44722],[-81.74522,41.44696],[-81.74428,41.44643],[-81.74156,41.44707],
      [-81.74047,41.44701],[-81.74061,41.44607],[-81.74125,41.44534],[-81.74069,41.44532],[-81.73893,41.44571],
      [-81.73945,41.44805],[-81.73835,41.44875],[-81.73693,41.44820],[-81.73566,41.44835],[-81.73490,41.44758],
      [-81.73308,41.44798],[-81.73088,41.44988],[-81.72926,41.45052],[-81.72703,41.45067],[-81.72515,41.45020],
@@ -1459,50 +1683,50 @@
      [-81.74516,41.44722]]],
     [2,2,[[-81.72159,41.45442],[-81.71608,41.45290],[-81.71021,41.46251],[-81.72032,41.46241],
      [-81.72051,41.45944],[-81.72152,41.45748],[-81.72042,41.45723],[-81.72159,41.45442]]],
-    [2,2,[[-81.71718,41.44924],[-81.71711,41.44869],[-81.71600,41.44813],[-81.71187,41.44733],
+    [2,0,[[-81.71718,41.44924],[-81.71711,41.44869],[-81.71600,41.44813],[-81.71187,41.44733],
      [-81.70939,41.44740],[-81.70408,41.44536],[-81.70274,41.44558],[-81.70174,41.45070],[-81.70504,41.45059],
      [-81.70504,41.44936],[-81.70641,41.44935],[-81.70657,41.45264],[-81.70778,41.45263],[-81.70781,41.45438],
      [-81.70721,41.45439],[-81.70725,41.45613],[-81.70604,41.45616],[-81.70626,41.45658],[-81.70725,41.45655],
      [-81.70729,41.45797],[-81.71038,41.45794],[-81.71039,41.45899],[-81.71238,41.45902],[-81.71608,41.45290],
      [-81.71718,41.44924]]],
-    [1,2,[[-81.71039,41.45899],[-81.71038,41.45794],[-81.70729,41.45797],[-81.70725,41.45655],
+    [1,3,[[-81.71039,41.45899],[-81.71038,41.45794],[-81.70729,41.45797],[-81.70725,41.45655],
      [-81.70626,41.45658],[-81.70604,41.45616],[-81.70725,41.45613],[-81.70721,41.45439],[-81.70781,41.45438],
      [-81.70778,41.45263],[-81.70657,41.45264],[-81.70641,41.44935],[-81.70504,41.44936],[-81.70504,41.45059],
      [-81.70174,41.45070],[-81.70099,41.45663],[-81.70398,41.45623],[-81.70405,41.45900],[-81.71039,41.45899]]],
-    [1,2,[[-81.70280,41.44586],[-81.70279,41.44550],[-81.70009,41.44540],[-81.69986,41.44342],
+    [1,3,[[-81.70280,41.44586],[-81.70279,41.44550],[-81.70009,41.44540],[-81.69986,41.44342],
      [-81.69900,41.44287],[-81.69792,41.44378],[-81.69657,41.44346],[-81.69585,41.44369],[-81.69404,41.44606],
      [-81.69240,41.44677],[-81.69038,41.44693],[-81.68910,41.44737],[-81.68667,41.44616],[-81.68583,41.44661],
      [-81.68437,41.44586],[-81.68465,41.44752],[-81.68328,41.44891],[-81.68230,41.44898],[-81.68781,41.45071],
      [-81.68773,41.45303],[-81.68731,41.45378],[-81.68805,41.45601],[-81.69090,41.45734],[-81.69401,41.46018],
      [-81.69416,41.46130],[-81.69665,41.45855],[-81.70099,41.45663],[-81.70196,41.44924],[-81.70280,41.44586]]],
-    [2,3,[[-81.70490,41.44163],[-81.69930,41.43798],[-81.69844,41.43673],[-81.69243,41.43675],
+    [2,2,[[-81.70490,41.44163],[-81.69930,41.43798],[-81.69844,41.43673],[-81.69243,41.43675],
      [-81.69243,41.43520],[-81.68503,41.43439],[-81.68225,41.44055],[-81.68339,41.44259],[-81.68707,41.44524],
      [-81.68767,41.44657],[-81.68910,41.44737],[-81.69345,41.44642],[-81.69585,41.44369],[-81.69657,41.44346],
      [-81.69792,41.44378],[-81.69900,41.44287],[-81.69986,41.44342],[-81.70009,41.44540],[-81.70275,41.44552],
      [-81.70490,41.44163]]],
-    [2,3,[[-81.71010,41.41905],[-81.69512,41.41918],[-81.69692,41.42480],[-81.69741,41.43065],
+    [2,2,[[-81.71010,41.41905],[-81.69512,41.41918],[-81.69692,41.42480],[-81.69741,41.43065],
      [-81.69724,41.43260],[-81.70685,41.43249],[-81.70977,41.42522],[-81.70969,41.42205],[-81.71010,41.41905]]],
     [2,3,[[-81.73528,41.43996],[-81.71782,41.43989],[-81.71792,41.44672],[-81.71697,41.44997],
      [-81.71818,41.45040],[-81.72515,41.45020],[-81.72751,41.45068],[-81.72926,41.45052],[-81.73054,41.45006],
      [-81.73308,41.44798],[-81.73490,41.44758],[-81.73525,41.44591],[-81.73528,41.43996]]],
-    [2,2,[[-81.73285,41.43649],[-81.73285,41.43559],[-81.72868,41.43558],[-81.72858,41.43120],
+    [2,3,[[-81.73285,41.43649],[-81.73285,41.43559],[-81.72868,41.43558],[-81.72858,41.43120],
      [-81.72888,41.43034],[-81.72688,41.43034],[-81.72690,41.43218],[-81.71631,41.43213],[-81.71630,41.43474],
      [-81.71791,41.43475],[-81.71793,41.43738],[-81.71643,41.43738],[-81.71643,41.43987],[-81.73278,41.43996],
      [-81.73285,41.43649]]],
-    [2,2,[[-81.71793,41.43738],[-81.71793,41.43646],[-81.70908,41.43643],[-81.70546,41.44078],
+    [2,0,[[-81.71793,41.43738],[-81.71793,41.43646],[-81.70908,41.43643],[-81.70546,41.44078],
      [-81.70279,41.44550],[-81.70451,41.44541],[-81.70939,41.44740],[-81.71270,41.44746],[-81.71633,41.44823],
      [-81.71728,41.44890],[-81.71792,41.44672],[-81.71782,41.43989],[-81.71643,41.43987],[-81.71643,41.43738],
      [-81.71793,41.43738]]],
     [2,3,[[-81.71793,41.43646],[-81.71791,41.43475],[-81.71630,41.43474],[-81.71631,41.43213],
      [-81.71263,41.43214],[-81.70908,41.43643],[-81.71793,41.43646]]],
-    [2,2,[[-81.73436,41.42096],[-81.73444,41.41864],[-81.72810,41.41870],[-81.71263,41.43214],
+    [2,3,[[-81.73436,41.42096],[-81.73444,41.41864],[-81.72810,41.41870],[-81.71263,41.43214],
      [-81.72690,41.43218],[-81.72688,41.43034],[-81.72888,41.43034],[-81.72871,41.42391],[-81.73437,41.42384],
      [-81.73436,41.42096]]],
     [2,3,[[-81.72810,41.41870],[-81.71021,41.41891],[-81.70969,41.42205],[-81.70977,41.42522],
      [-81.70685,41.43249],[-81.70693,41.43903],[-81.71293,41.43178],[-81.72810,41.41870]]],
-    [2,2,[[-81.70693,41.43903],[-81.70685,41.43249],[-81.69724,41.43260],[-81.69713,41.43485],
+    [2,1,[[-81.70693,41.43903],[-81.70685,41.43249],[-81.69724,41.43260],[-81.69713,41.43485],
      [-81.69930,41.43798],[-81.70473,41.44158],[-81.70693,41.43903]]],
-    [2,3,[[-81.69844,41.43673],[-81.69713,41.43485],[-81.69741,41.43065],[-81.69692,41.42480],
+    [2,2,[[-81.69844,41.43673],[-81.69713,41.43485],[-81.69741,41.43065],[-81.69692,41.42480],
      [-81.69572,41.42113],[-81.69322,41.42110],[-81.68783,41.42199],[-81.68784,41.42477],[-81.68737,41.42552],
      [-81.68761,41.43468],[-81.69243,41.43520],[-81.69243,41.43675],[-81.69844,41.43673]]],
     [1,3,[[-81.69572,41.42113],[-81.69512,41.41918],[-81.68471,41.41943],[-81.68393,41.42062],
@@ -1514,7 +1738,7 @@
      [-81.68767,41.44657],[-81.68707,41.44524],[-81.68339,41.44259],[-81.68225,41.44055],[-81.68503,41.43439],
      [-81.68761,41.43468],[-81.68737,41.42552],[-81.68784,41.42477],[-81.68783,41.42199],[-81.69322,41.42110],
      [-81.69572,41.42113]]],
-    [3,2,[[-81.71493,41.50745],[-81.70890,41.49972],[-81.70807,41.49908],[-81.70541,41.49868],
+    [3,3,[[-81.71493,41.50745],[-81.70890,41.49972],[-81.70807,41.49908],[-81.70541,41.49868],
      [-81.70282,41.49729],[-81.70213,41.49636],[-81.69886,41.49708],[-81.69952,41.49787],[-81.69614,41.49958],
      [-81.69693,41.50044],[-81.69001,41.50393],[-81.69271,41.50683],[-81.68495,41.51054],[-81.68370,41.50932],
      [-81.68436,41.50901],[-81.68373,41.50827],[-81.67516,41.51232],[-81.67592,41.51321],[-81.67118,41.51548],
@@ -1532,19 +1756,19 @@
      [-81.68454,41.50058],[-81.66989,41.50227],[-81.67061,41.50539],[-81.67372,41.51426],[-81.67592,41.51321],
      [-81.67516,41.51232],[-81.68373,41.50827],[-81.68436,41.50901],[-81.68370,41.50932],[-81.68495,41.51054],
      [-81.69267,41.50684]]],
-    [3,2,[[-81.67372,41.51426],[-81.67214,41.50989],[-81.65190,41.51790],[-81.65234,41.54159],
+    [3,3,[[-81.67372,41.51426],[-81.67214,41.50989],[-81.65190,41.51790],[-81.65234,41.54159],
      [-81.66835,41.53537],[-81.66229,41.52871],[-81.66427,41.52759],[-81.66558,41.52381],[-81.66401,41.52462],
      [-81.66410,41.52545],[-81.66161,41.52250],[-81.67252,41.51711],[-81.67118,41.51548],[-81.67372,41.51426]]],
     [2,2,[[-81.67202,41.50994],[-81.66989,41.50227],[-81.65182,41.50433],[-81.65190,41.51790],
      [-81.65630,41.51620],[-81.65304,41.51231],[-81.65571,41.51159],[-81.65497,41.50797],[-81.65874,41.50756],
      [-81.65933,41.51053],[-81.66439,41.50912],[-81.66681,41.51201],[-81.67202,41.50994]]],
-    [1,1,[[-81.66575,41.51245],[-81.66681,41.51201],[-81.66439,41.50912],[-81.65933,41.51053],
+    [1,2,[[-81.66575,41.51245],[-81.66681,41.51201],[-81.66439,41.50912],[-81.65933,41.51053],
      [-81.65874,41.50756],[-81.65497,41.50797],[-81.65571,41.51159],[-81.65304,41.51231],[-81.65630,41.51620],
      [-81.66575,41.51245]]],
     [3,3,[[-81.67390,41.49827],[-81.67376,41.49725],[-81.65883,41.49655],[-81.66007,41.49317],
      [-81.65641,41.49277],[-81.65166,41.49341],[-81.65182,41.50433],[-81.66989,41.50227],[-81.67099,41.50002],
      [-81.67390,41.49827]]],
-    [3,0,[[-81.67954,41.49544],[-81.67872,41.49383],[-81.67770,41.49312],[-81.67794,41.49243],
+    [3,3,[[-81.67954,41.49544],[-81.67872,41.49383],[-81.67770,41.49312],[-81.67794,41.49243],
      [-81.67385,41.49158],[-81.67067,41.49193],[-81.66822,41.49141],[-81.66714,41.49435],[-81.66007,41.49317],
      [-81.65883,41.49655],[-81.67376,41.49725],[-81.67390,41.49827],[-81.67954,41.49544]]],
     [0,3,[[-81.66928,41.48876],[-81.66941,41.48840],[-81.66677,41.48734],[-81.66652,41.48630],
@@ -1552,14 +1776,14 @@
      [-81.66714,41.49435],[-81.66928,41.48876]]],
     [3,3,[[-81.66029,41.48478],[-81.66043,41.48440],[-81.65530,41.48200],[-81.65151,41.48187],
      [-81.65166,41.49341],[-81.65771,41.49279],[-81.66029,41.48478]]],
-    [0,1,[[-81.66645,41.48626],[-81.66568,41.48307],[-81.66556,41.48071],[-81.66598,41.48012],
+    [0,0,[[-81.66645,41.48626],[-81.66568,41.48307],[-81.66556,41.48071],[-81.66598,41.48012],
      [-81.66510,41.47999],[-81.66146,41.47696],[-81.65128,41.46705],[-81.65151,41.48187],[-81.65530,41.48200],
      [-81.65887,41.48249],[-81.66645,41.48626]]],
-    [0,1,[[-81.66793,41.47073],[-81.66793,41.47047],[-81.65971,41.47081],[-81.65937,41.46905],
+    [0,2,[[-81.66793,41.47073],[-81.66793,41.47047],[-81.65971,41.47081],[-81.65937,41.46905],
      [-81.65715,41.46330],[-81.65545,41.46299],[-81.65343,41.46303],[-81.65032,41.46392],[-81.64687,41.46305],
      [-81.64654,41.46331],[-81.65059,41.46640],[-81.66104,41.47653],[-81.66231,41.47594],[-81.66316,41.47596],
      [-81.66192,41.47491],[-81.66193,41.47330],[-81.66241,41.47204],[-81.66468,41.47097],[-81.66793,41.47073]]],
-    [0,0,[[-81.68412,41.45516],[-81.68289,41.45193],[-81.68103,41.44902],[-81.68024,41.45063],
+    [0,2,[[-81.68412,41.45516],[-81.68289,41.45193],[-81.68103,41.44902],[-81.68024,41.45063],
      [-81.68110,41.45105],[-81.68150,41.45506],[-81.65713,41.45576],[-81.65704,41.45334],[-81.65401,41.45337],
      [-81.65407,41.45235],[-81.65194,41.45103],[-81.65096,41.45102],[-81.65098,41.45170],[-81.64996,41.45172],
      [-81.64986,41.46041],[-81.64863,41.46042],[-81.64864,41.46173],[-81.64687,41.46305],[-81.65032,41.46392],
@@ -1577,19 +1801,19 @@
      [-81.62647,41.52841],[-81.62753,41.53000],[-81.62775,41.53174],[-81.62847,41.53291],[-81.62078,41.53640],
      [-81.62103,41.54242],[-81.62645,41.53971],[-81.62634,41.54058],[-81.62857,41.53988],[-81.63100,41.54121],
      [-81.63228,41.54078],[-81.63236,41.54032]]],
-    [0,0,[[-81.65024,41.52304],[-81.64889,41.52128],[-81.64888,41.51824],[-81.64423,41.51872],
+    [0,1,[[-81.65024,41.52304],[-81.64889,41.52128],[-81.64888,41.51824],[-81.64423,41.51872],
      [-81.64425,41.52039],[-81.64161,41.52111],[-81.64532,41.52529],[-81.65024,41.52304]]],
     [0,0,[[-81.64452,41.52563],[-81.64532,41.52529],[-81.64161,41.52111],[-81.64425,41.52039],
      [-81.64423,41.51872],[-81.63718,41.51945],[-81.63717,41.52087],[-81.63964,41.52085],[-81.63972,41.52781],
      [-81.64452,41.52563]]],
-    [0,0,[[-81.63972,41.52781],[-81.63964,41.52085],[-81.63717,41.52087],[-81.63722,41.52296],
+    [0,1,[[-81.63972,41.52781],[-81.63964,41.52085],[-81.63717,41.52087],[-81.63722,41.52296],
      [-81.63359,41.52296],[-81.63361,41.53056],[-81.63972,41.52781]]],
     [0,0,[[-81.63722,41.52296],[-81.63718,41.51945],[-81.62783,41.52047],[-81.62782,41.52338],
      [-81.63359,41.52338],[-81.63359,41.52296],[-81.63722,41.52296]]],
     [0,0,[[-81.63361,41.52474],[-81.63359,41.52338],[-81.62782,41.52338],[-81.62783,41.52047],
      [-81.62119,41.52117],[-81.62236,41.52283],[-81.62621,41.52579],[-81.62826,41.52841],[-81.63021,41.52782],
      [-81.63361,41.52784],[-81.63361,41.52474]]],
-    [1,2,[[-81.65190,41.51790],[-81.65186,41.51398],[-81.64575,41.51402],[-81.64579,41.51568],
+    [1,0,[[-81.65190,41.51790],[-81.65186,41.51398],[-81.64575,41.51402],[-81.64579,41.51568],
      [-81.64536,41.51572],[-81.64125,41.51574],[-81.64126,41.51415],[-81.63960,41.51417],[-81.63962,41.51483],
      [-81.63679,41.51483],[-81.63627,41.51511],[-81.63731,41.51629],[-81.63679,41.51656],[-81.63306,41.51662],
      [-81.63305,41.51741],[-81.63362,41.51747],[-81.63358,41.51848],[-81.63899,41.51831],[-81.63986,41.51916],
@@ -1601,20 +1825,20 @@
     [3,3,[[-81.65186,41.51398],[-81.65182,41.50433],[-81.64929,41.50451],[-81.64211,41.50427],
      [-81.64217,41.50688],[-81.64443,41.50681],[-81.64448,41.51102],[-81.64572,41.51102],[-81.64575,41.51402],
      [-81.65186,41.51398]]],
-    [0,1,[[-81.64579,41.51568],[-81.64572,41.51102],[-81.64448,41.51102],[-81.64445,41.50847],
+    [0,2,[[-81.64579,41.51568],[-81.64572,41.51102],[-81.64448,41.51102],[-81.64445,41.50847],
      [-81.63786,41.50855],[-81.63542,41.50931],[-81.63357,41.50931],[-81.63367,41.51224],[-81.63627,41.51511],
      [-81.63679,41.51483],[-81.63962,41.51483],[-81.63960,41.51417],[-81.64126,41.51415],[-81.64125,41.51574],
      [-81.64579,41.51568]]],
     [1,1,[[-81.63682,41.51575],[-81.63367,41.51224],[-81.63357,41.50931],[-81.63073,41.50933],
      [-81.63085,41.50530],[-81.62708,41.50938],[-81.62743,41.50936],[-81.62748,41.51579],[-81.63682,41.51575]]],
-    [0,0,[[-81.62748,41.51579],[-81.62743,41.50936],[-81.62182,41.51034],[-81.62186,41.51511],
+    [0,3,[[-81.62748,41.51579],[-81.62743,41.50936],[-81.62182,41.51034],[-81.62186,41.51511],
      [-81.62124,41.51583],[-81.62748,41.51579]]],
-    [1,2,[[-81.64445,41.50847],[-81.64443,41.50681],[-81.64217,41.50688],[-81.64211,41.50427],
+    [1,1,[[-81.64445,41.50847],[-81.64443,41.50681],[-81.64217,41.50688],[-81.64211,41.50427],
      [-81.63067,41.50375],[-81.63073,41.50933],[-81.63542,41.50931],[-81.63786,41.50855],[-81.64445,41.50847]]],
     [0,0,[[-81.65182,41.50433],[-81.65171,41.49624],[-81.64064,41.49617],[-81.64067,41.50049],
      [-81.61725,41.49937],[-81.61726,41.49773],[-81.61526,41.49774],[-81.61526,41.50374],[-81.62454,41.50344],
      [-81.64690,41.50448],[-81.65182,41.50433]]],
-    [0,1,[[-81.62854,41.49989],[-81.62851,41.49341],[-81.62735,41.49342],[-81.62730,41.49007],
+    [0,0,[[-81.62854,41.49989],[-81.62851,41.49341],[-81.62735,41.49342],[-81.62730,41.49007],
      [-81.62307,41.48999],[-81.62161,41.49074],[-81.62161,41.49102],[-81.62163,41.49343],[-81.62314,41.49343],
      [-81.62314,41.49965],[-81.62854,41.49989]]],
     [0,0,[[-81.62610,41.48822],[-81.61488,41.48831],[-81.61171,41.49320],[-81.61212,41.49348],
@@ -1633,7 +1857,7 @@
     [0,0,[[-81.63293,41.46628],[-81.63306,41.46604],[-81.63000,41.46500],[-81.62944,41.46452],
      [-81.62900,41.45922],[-81.62141,41.45911],[-81.62152,41.47574],[-81.61488,41.48831],[-81.62610,41.48822],
      [-81.62976,41.48642],[-81.63303,41.48595],[-81.63273,41.47850],[-81.63293,41.46628]]],
-    [0,0,[[-81.65147,41.48053],[-81.65139,41.47246],[-81.64955,41.47152],[-81.63306,41.46604],
+    [0,3,[[-81.65147,41.48053],[-81.65139,41.47246],[-81.64955,41.47152],[-81.63306,41.46604],
      [-81.63274,41.46674],[-81.63275,41.47299],[-81.63815,41.47306],[-81.64010,41.47361],[-81.64116,41.47428],
      [-81.64237,41.47610],[-81.64289,41.47626],[-81.64245,41.47650],[-81.64251,41.47989],[-81.64330,41.48040],
      [-81.64723,41.48144],[-81.64878,41.48092],[-81.65147,41.48053]]],
@@ -1647,28 +1871,28 @@
     [0,1,[[-81.65000,41.45597],[-81.64996,41.45247],[-81.64491,41.45257],[-81.64495,41.45607],
      [-81.64615,41.45605],[-81.64621,41.46032],[-81.64742,41.46032],[-81.64743,41.46122],[-81.64865,41.46120],
      [-81.64863,41.46042],[-81.64986,41.46041],[-81.65000,41.45597]]],
-    [0,1,[[-81.64866,41.46168],[-81.64865,41.46120],[-81.64743,41.46122],[-81.64742,41.46032],
+    [0,3,[[-81.64866,41.46168],[-81.64865,41.46120],[-81.64743,41.46122],[-81.64742,41.46032],
      [-81.64621,41.46032],[-81.64615,41.45605],[-81.64016,41.45622],[-81.64019,41.45874],[-81.63971,41.45902],
      [-81.64252,41.46139],[-81.64546,41.46251],[-81.64654,41.46331],[-81.64866,41.46168]]],
     [0,0,[[-81.64642,41.46321],[-81.64546,41.46251],[-81.64234,41.46127],[-81.63007,41.45080],
      [-81.62846,41.45155],[-81.62884,41.45160],[-81.62793,41.45228],[-81.62809,41.45559],[-81.62936,41.46084],
      [-81.62923,41.46401],[-81.63000,41.46500],[-81.63264,41.46591],[-81.63266,41.46342],[-81.64642,41.46321]]],
-    [1,1,[[-81.65098,41.45170],[-81.65093,41.44835],[-81.64783,41.44842],[-81.64483,41.44770],
+    [1,2,[[-81.65098,41.45170],[-81.65093,41.44835],[-81.64783,41.44842],[-81.64483,41.44770],
      [-81.64316,41.44794],[-81.64134,41.44859],[-81.63883,41.44865],[-81.63896,41.45838],[-81.63971,41.45902],
      [-81.64019,41.45874],[-81.64016,41.45622],[-81.64495,41.45607],[-81.64491,41.45257],[-81.64996,41.45247],
      [-81.64996,41.45172],[-81.65098,41.45170]]],
-    [1,2,[[-81.65147,41.44217],[-81.65105,41.44099],[-81.64456,41.44112],[-81.64455,41.43917],
+    [1,3,[[-81.65147,41.44217],[-81.65105,41.44099],[-81.64456,41.44112],[-81.64455,41.43917],
      [-81.63997,41.43921],[-81.63877,41.44334],[-81.63883,41.44865],[-81.64134,41.44859],[-81.64316,41.44794],
      [-81.64483,41.44770],[-81.64783,41.44842],[-81.65093,41.44835],[-81.65082,41.44251],[-81.65084,41.44226],
      [-81.65147,41.44217]]],
-    [0,1,[[-81.63973,41.44005],[-81.63984,41.43966],[-81.63612,41.43974],[-81.63544,41.44080],
+    [0,0,[[-81.63973,41.44005],[-81.63984,41.43966],[-81.63612,41.43974],[-81.63544,41.44080],
      [-81.63700,41.44085],[-81.63701,41.44144],[-81.62337,41.44149],[-81.62509,41.44395],[-81.62413,41.44516],
      [-81.62489,41.44634],[-81.63896,41.45838],[-81.63877,41.44334],[-81.63973,41.44005]]],
-    [2,2,[[-81.63341,41.43864],[-81.63302,41.43661],[-81.63312,41.43414],[-81.61541,41.43427],
+    [2,1,[[-81.63341,41.43864],[-81.63302,41.43661],[-81.63312,41.43414],[-81.61541,41.43427],
      [-81.61525,41.43941],[-81.61834,41.44137],[-81.62134,41.44282],[-81.62173,41.44399],[-81.62314,41.44453],
      [-81.62370,41.44514],[-81.62416,41.44506],[-81.62509,41.44395],[-81.62337,41.44149],[-81.63330,41.44141],
      [-81.63341,41.43864]]],
-    [0,1,[[-81.62103,41.54242],[-81.62078,41.53640],[-81.61554,41.53875],[-81.61554,41.54504],
+    [0,0,[[-81.62103,41.54242],[-81.62078,41.53640],[-81.61554,41.53875],[-81.61554,41.54504],
      [-81.62103,41.54242]]],
     [0,0,[[-81.61554,41.54081],[-81.61554,41.53875],[-81.61312,41.53988],[-81.60890,41.54049],
      [-81.60861,41.54620],[-81.60718,41.54807],[-81.60351,41.54968],[-81.60209,41.55003],[-81.60291,41.55074],
@@ -1683,7 +1907,7 @@
     [0,0,[[-81.60890,41.54049],[-81.60645,41.53004],[-81.59821,41.52997],[-81.59824,41.53064],
      [-81.59475,41.53051],[-81.59933,41.53470],[-81.60074,41.53770],[-81.60102,41.54135],[-81.60327,41.54134],
      [-81.60890,41.54049]]],
-    [0,0,[[-81.60285,41.55076],[-81.60147,41.54875],[-81.60102,41.54135],[-81.59744,41.54132],
+    [0,3,[[-81.60285,41.55076],[-81.60147,41.54875],[-81.60102,41.54135],[-81.59744,41.54132],
      [-81.59202,41.54454],[-81.59203,41.54515],[-81.59115,41.54512],[-81.59112,41.55452],[-81.59065,41.55615],
      [-81.60285,41.55076]]],
     [0,0,[[-81.60102,41.54135],[-81.60074,41.53770],[-81.59933,41.53470],[-81.59475,41.53051],
@@ -1697,33 +1921,33 @@
     [0,0,[[-81.59196,41.56172],[-81.59149,41.56166],[-81.59149,41.55575],[-81.58949,41.55695],
      [-81.57555,41.56300],[-81.57534,41.56832],[-81.58137,41.56668],[-81.58534,41.56664],[-81.58816,41.56698],
      [-81.58877,41.56395],[-81.59196,41.56172]]],
-    [1,2,[[-81.57602,41.58395],[-81.57513,41.57869],[-81.57466,41.57910],[-81.57485,41.57876],
+    [1,1,[[-81.57602,41.58395],[-81.57513,41.57869],[-81.57466,41.57910],[-81.57485,41.57876],
      [-81.57386,41.57774],[-81.57538,41.57682],[-81.57531,41.57505],[-81.56839,41.57491],[-81.56839,41.57571],
      [-81.56420,41.57576],[-81.56422,41.57701],[-81.56198,41.57704],[-81.56206,41.58071],[-81.56430,41.58273],
      [-81.56735,41.58448],[-81.56704,41.58495],[-81.57122,41.58763],[-81.57602,41.58395]]],
-    [0,2,[[-81.57559,41.56671],[-81.57554,41.56259],[-81.56609,41.56579],[-81.55826,41.56934],
+    [0,1,[[-81.57559,41.56671],[-81.57554,41.56259],[-81.56609,41.56579],[-81.55826,41.56934],
      [-81.54888,41.57478],[-81.55166,41.57706],[-81.55816,41.57372],[-81.56357,41.57198],[-81.56369,41.57220],
      [-81.56419,41.57208],[-81.56420,41.57576],[-81.56839,41.57571],[-81.56839,41.57491],[-81.57531,41.57505],
      [-81.57509,41.57009],[-81.57559,41.56671]]],
     [0,0,[[-81.59113,41.55261],[-81.59105,41.54512],[-81.58937,41.54593],[-81.58354,41.55055],
      [-81.58114,41.55185],[-81.57544,41.55327],[-81.57555,41.56300],[-81.58992,41.55672],[-81.59094,41.55546],
      [-81.59113,41.55261]]],
-    [0,1,[[-81.57554,41.56259],[-81.57544,41.55327],[-81.56260,41.56318],[-81.56454,41.56649],
+    [0,3,[[-81.57554,41.56259],[-81.57544,41.55327],[-81.56260,41.56318],[-81.56454,41.56649],
      [-81.57554,41.56259]]],
-    [0,1,[[-81.57544,41.55327],[-81.57534,41.54521],[-81.57111,41.54506],[-81.55993,41.55659],
+    [0,2,[[-81.57544,41.55327],[-81.57534,41.54521],[-81.57111,41.54506],[-81.55993,41.55659],
      [-81.56269,41.55964],[-81.56381,41.55969],[-81.56388,41.56150],[-81.56425,41.56192],[-81.57544,41.55327]]],
     [2,2,[[-81.57027,41.58841],[-81.57122,41.58763],[-81.56704,41.58495],[-81.56735,41.58448],
      [-81.56430,41.58273],[-81.56206,41.58071],[-81.56198,41.57704],[-81.56422,41.57701],[-81.56419,41.57208],
      [-81.56369,41.57220],[-81.56357,41.57198],[-81.55899,41.57337],[-81.55166,41.57706],[-81.54888,41.57478],
      [-81.54441,41.57710],[-81.55133,41.58372],[-81.56201,41.58801],[-81.56730,41.59083],[-81.57027,41.58841]]],
-    [2,2,[[-81.56500,41.59250],[-81.56730,41.59083],[-81.56201,41.58801],[-81.55133,41.58372],
+    [2,3,[[-81.56500,41.59250],[-81.56730,41.59083],[-81.56201,41.58801],[-81.55133,41.58372],
      [-81.54441,41.57710],[-81.53878,41.57995],[-81.53896,41.58130],[-81.53952,41.58213],[-81.54011,41.58238],
      [-81.54019,41.58898],[-81.54988,41.58895],[-81.54998,41.59927],[-81.55058,41.60444],[-81.56500,41.59250]]],
     [1,2,[[-81.56454,41.56649],[-81.56260,41.56318],[-81.56425,41.56192],[-81.56388,41.56150],
      [-81.56381,41.55969],[-81.56269,41.55964],[-81.55993,41.55659],[-81.55678,41.55965],[-81.53602,41.57285],
      [-81.53784,41.57531],[-81.54155,41.57616],[-81.54127,41.57811],[-81.53857,41.57974],[-81.53878,41.57995],
      [-81.55058,41.57389],[-81.55826,41.56934],[-81.56454,41.56649]]],
-    [0,1,[[-81.56821,41.54805],[-81.56564,41.54623],[-81.56534,41.54517],[-81.55679,41.54540],
+    [0,2,[[-81.56821,41.54805],[-81.56564,41.54623],[-81.56534,41.54517],[-81.55679,41.54540],
      [-81.55650,41.54578],[-81.55665,41.54778],[-81.55692,41.54796],[-81.55831,41.54662],[-81.55860,41.54789],
      [-81.56085,41.54959],[-81.54779,41.55855],[-81.55210,41.56145],[-81.55365,41.56167],[-81.55749,41.55907],
      [-81.56821,41.54805]]],
@@ -1732,23 +1956,23 @@
      [-81.62784,41.52819]]],
     [0,1,[[-81.61554,41.52957],[-81.61547,41.52169],[-81.60560,41.52275],[-81.60560,41.52803],
      [-81.60586,41.52833],[-81.60938,41.52831],[-81.60937,41.52957],[-81.61554,41.52957]]],
-    [0,2,[[-81.62087,41.52118],[-81.62119,41.52117],[-81.61899,41.52017],[-81.61844,41.51962],
+    [0,1,[[-81.62087,41.52118],[-81.62119,41.52117],[-81.61899,41.52017],[-81.61844,41.51962],
      [-81.61833,41.51856],[-81.61925,41.51739],[-81.61871,41.51603],[-81.61867,41.51455],[-81.61744,41.51337],
      [-81.61688,41.51205],[-81.61617,41.51172],[-81.61539,41.51170],[-81.61544,41.51586],[-81.60299,41.51593],
      [-81.60299,41.51710],[-81.60473,41.51710],[-81.60484,41.52283],[-81.62087,41.52118]]],
     [0,0,[[-81.60645,41.53004],[-81.60612,41.52864],[-81.60560,41.52803],[-81.60560,41.52275],
      [-81.59810,41.52305],[-81.59821,41.52997],[-81.60645,41.53004]]],
-    [0,0,[[-81.60484,41.52283],[-81.60473,41.51710],[-81.60114,41.51711],[-81.59980,41.51798],
+    [0,1,[[-81.60484,41.52283],[-81.60473,41.51710],[-81.60114,41.51711],[-81.59980,41.51798],
      [-81.59869,41.51794],[-81.59803,41.51752],[-81.59803,41.52305],[-81.60484,41.52283]]],
-    [1,1,[[-81.62424,41.52084],[-81.62421,41.51805],[-81.62337,41.51806],[-81.62334,41.51582],
+    [1,0,[[-81.62424,41.52084],[-81.62421,41.51805],[-81.62337,41.51806],[-81.62334,41.51582],
      [-81.62124,41.51583],[-81.62186,41.51511],[-81.62182,41.51034],[-81.61918,41.51081],[-81.61595,41.51092],
      [-81.61539,41.51128],[-81.61539,41.51170],[-81.61688,41.51205],[-81.61744,41.51337],[-81.61867,41.51455],
      [-81.61871,41.51603],[-81.61925,41.51739],[-81.61826,41.51879],[-81.61867,41.51992],[-81.62119,41.52117],
      [-81.62424,41.52084]]],
-    [3,3,[[-81.61544,41.51586],[-81.61526,41.50374],[-81.61236,41.50380],[-81.61141,41.50417],
+    [3,1,[[-81.61544,41.51586],[-81.61526,41.50374],[-81.61236,41.50380],[-81.61141,41.50417],
      [-81.59943,41.51355],[-81.59670,41.51613],[-81.59809,41.51610],[-81.59803,41.51752],[-81.59869,41.51794],
      [-81.59980,41.51798],[-81.60114,41.51711],[-81.60299,41.51710],[-81.60299,41.51593],[-81.61544,41.51586]]],
-    [1,3,[[-81.60626,41.50822],[-81.60232,41.50542],[-81.60338,41.50385],[-81.60447,41.50299],
+    [1,2,[[-81.60626,41.50822],[-81.60232,41.50542],[-81.60338,41.50385],[-81.60447,41.50299],
      [-81.60386,41.50224],[-81.60551,41.49983],[-81.60317,41.49958],[-81.60317,41.50105],[-81.59792,41.50118],
      [-81.59805,41.50557],[-81.59521,41.50868],[-81.59127,41.50871],[-81.59122,41.51613],[-81.59670,41.51613],
      [-81.59943,41.51355],[-81.60626,41.50822]]],
@@ -1762,36 +1986,36 @@
      [-81.61136,41.49368],[-81.60907,41.49252],[-81.60873,41.49200],[-81.60333,41.48929],[-81.60192,41.48915],
      [-81.60157,41.49041],[-81.60148,41.49425],[-81.60170,41.49475],[-81.60320,41.49508],[-81.60317,41.49958],
      [-81.60551,41.49983],[-81.60733,41.49816],[-81.60962,41.49726],[-81.60971,41.49785],[-81.61526,41.49780]]],
-    [0,2,[[-81.61738,41.48368],[-81.61783,41.48281],[-81.61658,41.48241],[-81.60291,41.48100],
+    [0,1,[[-81.61738,41.48368],[-81.61783,41.48281],[-81.61658,41.48241],[-81.60291,41.48100],
      [-81.60293,41.48681],[-81.60192,41.48915],[-81.60333,41.48929],[-81.60873,41.49200],[-81.60907,41.49252],
      [-81.61136,41.49368],[-81.61386,41.49024],[-81.61738,41.48368]]],
     [1,3,[[-81.60293,41.48681],[-81.60291,41.48424],[-81.59541,41.48419],[-81.59569,41.48781],
      [-81.59376,41.48759],[-81.59365,41.49295],[-81.60162,41.49464],[-81.60157,41.49041],[-81.60293,41.48681]]],
-    [0,1,[[-81.60291,41.48388],[-81.60288,41.47804],[-81.59486,41.47800],[-81.59513,41.48317],
+    [0,0,[[-81.60291,41.48388],[-81.60288,41.47804],[-81.59486,41.47800],[-81.59513,41.48317],
      [-81.59771,41.48317],[-81.59830,41.48342],[-81.59830,41.48421],[-81.60291,41.48424],[-81.60291,41.48388]]],
-    [1,2,[[-81.59197,41.47982],[-81.59195,41.47800],[-81.59039,41.47799],[-81.59039,41.47965],
+    [1,0,[[-81.59197,41.47982],[-81.59195,41.47800],[-81.59039,41.47799],[-81.59039,41.47965],
      [-81.58452,41.47909],[-81.58495,41.48103],[-81.58507,41.48669],[-81.59188,41.48737],[-81.59189,41.48414],
      [-81.59113,41.48410],[-81.59110,41.48343],[-81.59042,41.48331],[-81.59040,41.48238],[-81.59177,41.48243],
      [-81.59197,41.47982]]],
-    [0,3,[[-81.59830,41.48383],[-81.59830,41.48342],[-81.59771,41.48317],[-81.59513,41.48317],
+    [0,2,[[-81.59830,41.48383],[-81.59830,41.48342],[-81.59771,41.48317],[-81.59513,41.48317],
      [-81.59486,41.47800],[-81.59195,41.47800],[-81.59177,41.48243],[-81.59040,41.48238],[-81.59042,41.48331],
      [-81.59110,41.48343],[-81.59113,41.48410],[-81.59189,41.48414],[-81.59188,41.48737],[-81.59569,41.48781],
      [-81.59541,41.48419],[-81.59830,41.48421],[-81.59830,41.48383]]],
     [0,0,[[-81.61443,41.47991],[-81.61425,41.47227],[-81.61296,41.47243],[-81.61317,41.47145],
      [-81.61113,41.47161],[-81.61040,41.47133],[-81.60967,41.47061],[-81.60934,41.46942],[-81.60286,41.46806],
      [-81.60291,41.48100],[-81.61443,41.48221],[-81.61443,41.47991]]],
-    [1,1,[[-81.59195,41.47800],[-81.59188,41.47109],[-81.58471,41.47113],[-81.58504,41.47907],
+    [1,3,[[-81.59195,41.47800],[-81.59188,41.47109],[-81.58471,41.47113],[-81.58504,41.47907],
      [-81.59039,41.47965],[-81.59039,41.47799],[-81.59195,41.47800]]],
     [0,0,[[-81.60289,41.47361],[-81.60289,41.47279],[-81.59187,41.47283],[-81.59195,41.47800],
      [-81.60288,41.47804],[-81.60289,41.47361]]],
-    [0,0,[[-81.60289,41.47279],[-81.60286,41.46806],[-81.58466,41.46435],[-81.58471,41.47113],
+    [0,1,[[-81.60289,41.47279],[-81.60286,41.46806],[-81.58466,41.46435],[-81.58471,41.47113],
      [-81.59188,41.47109],[-81.59187,41.47283],[-81.60289,41.47279]]],
     [0,0,[[-81.58479,41.47180],[-81.58466,41.46435],[-81.57241,41.46441],[-81.57242,41.46522],
      [-81.57686,41.46545],[-81.57673,41.47038],[-81.57693,41.47121],[-81.57767,41.47182],[-81.58479,41.47180]]],
-    [0,1,[[-81.62152,41.47574],[-81.62150,41.47196],[-81.60934,41.46942],[-81.60967,41.47061],
+    [0,0,[[-81.62152,41.47574],[-81.62150,41.47196],[-81.60934,41.46942],[-81.60967,41.47061],
      [-81.61040,41.47133],[-81.61113,41.47161],[-81.61317,41.47145],[-81.61296,41.47243],[-81.61425,41.47227],
      [-81.61443,41.48221],[-81.61783,41.48281],[-81.62152,41.47574]]],
-    [0,1,[[-81.62150,41.47006],[-81.62140,41.45723],[-81.61328,41.45726],[-81.61325,41.46358],
+    [0,0,[[-81.62150,41.47006],[-81.62140,41.45723],[-81.61328,41.45726],[-81.61325,41.46358],
      [-81.61470,41.46356],[-81.61471,41.46829],[-81.61685,41.46981],[-81.61694,41.47099],[-81.62150,41.47196],
      [-81.62150,41.47006]]],
     [0,0,[[-81.61709,41.47050],[-81.61653,41.46950],[-81.61471,41.46829],[-81.61470,41.46356],
@@ -1800,20 +2024,20 @@
     [0,0,[[-81.60857,41.46149],[-81.60839,41.45850],[-81.60700,41.45716],[-81.60508,41.45668],
      [-81.59929,41.45682],[-81.59948,41.46736],[-81.60501,41.46851],[-81.60499,41.46726],[-81.60847,41.46744],
      [-81.60857,41.46149]]],
-    [0,1,[[-81.59948,41.46736],[-81.59929,41.46161],[-81.59117,41.46166],[-81.59117,41.46085],
+    [0,0,[[-81.59948,41.46736],[-81.59929,41.46161],[-81.59117,41.46166],[-81.59117,41.46085],
      [-81.58464,41.46086],[-81.58466,41.46435],[-81.59948,41.46736]]],
-    [0,1,[[-81.59929,41.45775],[-81.59929,41.45682],[-81.59116,41.45689],[-81.59115,41.45651],
+    [0,0,[[-81.59929,41.45775],[-81.59929,41.45682],[-81.59116,41.45689],[-81.59115,41.45651],
      [-81.58463,41.45656],[-81.58464,41.46086],[-81.59117,41.46085],[-81.59117,41.46166],[-81.59929,41.46161],
      [-81.59929,41.45775]]],
-    [1,2,[[-81.57866,41.46439],[-81.57854,41.45301],[-81.57305,41.45304],[-81.57308,41.45756],
+    [1,3,[[-81.57866,41.46439],[-81.57854,41.45301],[-81.57305,41.45304],[-81.57308,41.45756],
      [-81.57250,41.45755],[-81.57255,41.46441],[-81.57866,41.46439]]],
     [0,1,[[-81.58466,41.46435],[-81.58460,41.45298],[-81.57854,41.45301],[-81.57875,41.46439],
      [-81.58466,41.46435]]],
-    [0,0,[[-81.60287,41.45681],[-81.60285,41.45066],[-81.59113,41.45073],[-81.59116,41.45689],
+    [0,1,[[-81.60287,41.45681],[-81.60285,41.45066],[-81.59113,41.45073],[-81.59116,41.45689],
      [-81.60287,41.45681]]],
     [0,0,[[-81.59115,41.45203],[-81.59113,41.44901],[-81.58403,41.44909],[-81.58403,41.45071],
      [-81.58456,41.45072],[-81.58463,41.45656],[-81.59115,41.45651],[-81.59115,41.45203]]],
-    [0,0,[[-81.62153,41.44342],[-81.62134,41.44282],[-81.61834,41.44137],[-81.61525,41.43941],
+    [0,1,[[-81.62153,41.44342],[-81.62134,41.44282],[-81.61834,41.44137],[-81.61525,41.43941],
      [-81.61534,41.44152],[-81.60286,41.44165],[-81.60283,41.44763],[-81.60894,41.44888],[-81.61367,41.44887],
      [-81.61539,41.44987],[-81.62136,41.45100],[-81.62153,41.44342]]],
     [0,1,[[-81.60286,41.44977],[-81.60283,41.44788],[-81.57977,41.44300],[-81.57977,41.44420],
@@ -1822,18 +2046,18 @@
     [0,1,[[-81.60283,41.44200],[-81.60286,41.44165],[-81.58426,41.44174],[-81.58454,41.43505],
      [-81.58176,41.43505],[-81.58178,41.43862],[-81.57975,41.43864],[-81.57977,41.44300],[-81.60283,41.44788],
      [-81.60283,41.44200]]],
-    [1,1,[[-81.58460,41.45279],[-81.58456,41.45072],[-81.58403,41.45071],[-81.58400,41.44534],
+    [1,0,[[-81.58460,41.45279],[-81.58456,41.45072],[-81.58403,41.45071],[-81.58400,41.44534],
      [-81.57917,41.44403],[-81.57920,41.44427],[-81.57854,41.44449],[-81.57876,41.44393],[-81.57542,41.44301],
      [-81.57528,41.44503],[-81.57325,41.44556],[-81.57305,41.45304],[-81.58460,41.45298],[-81.58460,41.45279]]],
     [2,3,[[-81.57308,41.45756],[-81.57305,41.44975],[-81.55506,41.44982],[-81.55550,41.45721],
      [-81.57250,41.45716],[-81.57250,41.45755],[-81.57308,41.45756]]],
     [1,2,[[-81.55552,41.45503],[-81.55506,41.44982],[-81.54561,41.44986],[-81.54564,41.45717],
      [-81.55550,41.45721],[-81.55552,41.45503]]],
-    [1,1,[[-81.57531,41.44325],[-81.57542,41.44301],[-81.56479,41.44014],[-81.56484,41.44979],
+    [1,2,[[-81.57531,41.44325],[-81.57542,41.44301],[-81.56479,41.44014],[-81.56484,41.44979],
      [-81.57305,41.44975],[-81.57325,41.44556],[-81.57528,41.44503],[-81.57531,41.44325]]],
     [1,2,[[-81.56484,41.44979],[-81.56479,41.44014],[-81.55560,41.43766],[-81.55545,41.44247],
      [-81.54567,41.44241],[-81.54561,41.44986],[-81.56484,41.44979]]],
-    [1,2,[[-81.58179,41.43747],[-81.58176,41.43505],[-81.58067,41.43496],[-81.58059,41.43051],
+    [1,3,[[-81.58179,41.43747],[-81.58176,41.43505],[-81.58067,41.43496],[-81.58059,41.43051],
      [-81.57785,41.43034],[-81.57785,41.43099],[-81.57478,41.43100],[-81.57480,41.43138],[-81.57067,41.43128],
      [-81.57064,41.42988],[-81.56809,41.42968],[-81.56795,41.42455],[-81.56488,41.42431],[-81.56479,41.44014],
      [-81.57876,41.44393],[-81.57854,41.44449],[-81.57920,41.44427],[-81.57917,41.44403],[-81.57977,41.44420],
@@ -1841,11 +2065,11 @@
     [1,1,[[-81.56485,41.42455],[-81.56488,41.42431],[-81.55428,41.42434],[-81.55464,41.42708],
      [-81.55195,41.42708],[-81.55226,41.43135],[-81.55172,41.43436],[-81.55531,41.43573],[-81.55560,41.43766],
      [-81.56479,41.44014],[-81.56485,41.42455]]],
-    [2,3,[[-81.81559,41.46763],[-81.81371,41.46579],[-81.81373,41.46274],[-81.80712,41.45939],
+    [2,2,[[-81.81559,41.46763],[-81.81371,41.46579],[-81.81373,41.46274],[-81.80712,41.45939],
      [-81.80523,41.45877],[-81.80477,41.45889],[-81.80444,41.46092],[-81.79998,41.46413],[-81.79732,41.46853],
      [-81.79733,41.46993],[-81.80474,41.47015],[-81.81036,41.46994],[-81.81076,41.46957],[-81.81040,41.46800],
      [-81.81525,41.46805],[-81.81559,41.46763]]],
-    [2,2,[[-81.80477,41.45889],[-81.80226,41.45556],[-81.79896,41.45867],[-81.79221,41.46283],
+    [2,1,[[-81.80477,41.45889],[-81.80226,41.45556],[-81.79896,41.45867],[-81.79221,41.46283],
      [-81.78997,41.46373],[-81.78482,41.46469],[-81.78276,41.46537],[-81.78120,41.46872],[-81.78045,41.46931],
      [-81.78306,41.47049],[-81.78903,41.47045],[-81.79095,41.47012],[-81.79733,41.46993],[-81.79732,41.46853],
      [-81.79998,41.46413],[-81.80444,41.46092],[-81.80477,41.45889]]],
@@ -1856,12 +2080,12 @@
      [-81.81991,41.44995],[-81.81679,41.45014],[-81.80589,41.45216],[-81.80226,41.45556],[-81.80477,41.45889],
      [-81.80523,41.45877],[-81.80712,41.45939],[-81.81373,41.46274],[-81.81371,41.46579],[-81.81458,41.46687],
      [-81.81567,41.46753],[-81.81806,41.46814],[-81.83009,41.46810],[-81.83231,41.46918],[-81.83553,41.46962]]],
-    [1,3,[[-81.79023,41.45558],[-81.79025,41.45503],[-81.76892,41.46186],[-81.76880,41.47400],
+    [1,2,[[-81.79023,41.45558],[-81.79025,41.45503],[-81.76892,41.46186],[-81.76880,41.47400],
      [-81.78063,41.46922],[-81.78120,41.46872],[-81.78276,41.46537],[-81.78482,41.46469],[-81.78997,41.46373],
      [-81.79023,41.45558]]],
     [2,3,[[-81.80499,41.45301],[-81.80589,41.45216],[-81.79025,41.45503],[-81.78997,41.46373],
      [-81.79221,41.46283],[-81.79896,41.45867],[-81.80499,41.45301]]],
-    [2,2,[[-81.82123,41.43608],[-81.82255,41.43402],[-81.81173,41.43384],[-81.80141,41.44620],
+    [2,3,[[-81.82123,41.43608],[-81.82255,41.43402],[-81.81173,41.43384],[-81.80141,41.44620],
      [-81.80144,41.44681],[-81.80245,41.44591],[-81.81032,41.44602],[-81.81041,41.44309],[-81.81885,41.44314],
      [-81.82064,41.43710],[-81.82123,41.43608]]],
     [2,2,[[-81.84548,41.43879],[-81.84528,41.43771],[-81.84283,41.43796],[-81.84220,41.43778],
@@ -1871,24 +2095,24 @@
      [-81.82985,41.45214],[-81.83142,41.45238],[-81.83208,41.45205],[-81.83136,41.44845],[-81.83176,41.44707],
      [-81.83126,41.44520],[-81.82966,41.44313],[-81.83137,41.44077],[-81.83387,41.44001],[-81.83941,41.44217],
      [-81.84363,41.44251],[-81.84437,41.44188],[-81.84548,41.43879]]],
-    [2,2,[[-81.82726,41.45027],[-81.82709,41.44982],[-81.82526,41.44929],[-81.82276,41.44917],
+    [2,1,[[-81.82726,41.45027],[-81.82709,41.44982],[-81.82526,41.44929],[-81.82276,41.44917],
      [-81.82199,41.44938],[-81.82244,41.44908],[-81.82376,41.44425],[-81.81855,41.44418],[-81.81885,41.44314],
      [-81.81041,41.44309],[-81.81032,41.44602],[-81.80245,41.44591],[-81.80144,41.44681],[-81.80141,41.44620],
      [-81.79480,41.45418],[-81.81679,41.45014],[-81.82046,41.44993],[-81.82478,41.45157],[-81.82726,41.45027]]],
-    [1,3,[[-81.85502,41.42437],[-81.85366,41.42315],[-81.85456,41.42005],[-81.85316,41.42004],
+    [1,2,[[-81.85502,41.42437],[-81.85366,41.42315],[-81.85456,41.42005],[-81.85316,41.42004],
      [-81.85197,41.42132],[-81.85222,41.41872],[-81.84881,41.41874],[-81.84516,41.42025],[-81.84364,41.42038],
      [-81.84058,41.42021],[-81.83444,41.41871],[-81.83083,41.41864],[-81.83074,41.42089],[-81.82255,41.43402],
      [-81.83862,41.43425],[-81.84129,41.43581],[-81.84177,41.43630],[-81.84220,41.43778],[-81.84283,41.43796],
      [-81.84528,41.43771],[-81.84347,41.43443],[-81.84366,41.43232],[-81.84516,41.43055],[-81.84606,41.43125],
      [-81.84839,41.43225],[-81.84931,41.43104],[-81.85063,41.43014],[-81.85347,41.43044],[-81.85376,41.42505],
      [-81.85495,41.42516],[-81.85502,41.42437]]],
-    [3,1,[[-81.83090,41.42021],[-81.83080,41.41839],[-81.82446,41.41868],[-81.81173,41.43384],
+    [3,3,[[-81.83090,41.42021],[-81.83080,41.41839],[-81.82446,41.41868],[-81.81173,41.43384],
      [-81.82255,41.43402],[-81.83006,41.42205],[-81.83090,41.42021]]],
     [2,3,[[-81.79039,41.44870],[-81.79040,41.44828],[-81.77967,41.44807],[-81.77949,41.45848],
      [-81.79025,41.45503],[-81.79039,41.44870]]],
     [2,3,[[-81.77961,41.45133],[-81.77967,41.44844],[-81.76891,41.44839],[-81.76892,41.46186],
      [-81.77949,41.45848],[-81.77961,41.45133]]],
-    [3,2,[[-81.80822,41.43809],[-81.80847,41.43779],[-81.80476,41.43877],[-81.79394,41.43847],
+    [3,1,[[-81.80822,41.43809],[-81.80847,41.43779],[-81.80476,41.43877],[-81.79394,41.43847],
      [-81.79059,41.43900],[-81.79025,41.45503],[-81.79480,41.45418],[-81.80822,41.43809]]],
     [1,3,[[-81.81173,41.43384],[-81.79069,41.43352],[-81.79059,41.43900],[-81.79333,41.43848],
      [-81.80401,41.43880],[-81.80676,41.43839],[-81.80847,41.43779],[-81.81173,41.43384]]],
@@ -1897,15 +2121,15 @@
     [2,3,[[-81.82315,41.42005],[-81.82328,41.41989],[-81.81961,41.41979],[-81.79958,41.41987],
      [-81.77996,41.43365],[-81.77995,41.43447],[-81.78029,41.43371],[-81.78089,41.43333],[-81.81173,41.43384],
      [-81.82315,41.42005]]],
-    [2,2,[[-81.79938,41.42002],[-81.79958,41.41987],[-81.79903,41.41985],[-81.79666,41.42111],
+    [2,3,[[-81.79938,41.42002],[-81.79958,41.41987],[-81.79903,41.41985],[-81.79666,41.42111],
      [-81.79394,41.42174],[-81.78031,41.42172],[-81.78036,41.42010],[-81.78094,41.41845],[-81.76965,41.41841],
      [-81.76916,41.44147],[-81.79938,41.42002]]],
-    [3,2,[[-81.56043,41.54987],[-81.56085,41.54959],[-81.55860,41.54789],[-81.55831,41.54662],
+    [3,1,[[-81.56043,41.54987],[-81.56085,41.54959],[-81.55860,41.54789],[-81.55831,41.54662],
      [-81.55692,41.54796],[-81.55665,41.54778],[-81.55650,41.54578],[-81.55679,41.54540],[-81.55612,41.54523],
      [-81.54638,41.54509],[-81.54637,41.54649],[-81.54449,41.54542],[-81.53274,41.54535],[-81.53683,41.54851],
      [-81.53856,41.54913],[-81.53897,41.54994],[-81.54050,41.55106],[-81.54284,41.55158],[-81.54386,41.55260],
      [-81.54413,41.55604],[-81.54779,41.55855],[-81.56043,41.54987]]],
-    [0,1,[[-81.62967,41.45102],[-81.63007,41.45080],[-81.62489,41.44634],[-81.62416,41.44506],
+    [0,2,[[-81.62967,41.45102],[-81.63007,41.45080],[-81.62489,41.44634],[-81.62416,41.44506],
      [-81.62370,41.44514],[-81.62314,41.44453],[-81.62183,41.44409],[-81.62150,41.44360],[-81.62136,41.45100],
      [-81.61539,41.44987],[-81.61367,41.44887],[-81.60894,41.44888],[-81.60283,41.44763],[-81.60287,41.45681],
      [-81.60585,41.45676],[-81.60768,41.45761],[-81.60832,41.45730],[-81.62140,41.45723],[-81.62141,41.45911],
@@ -1916,7 +2140,7 @@
      [-81.77996,41.43371]]],
     [0,0,[[-81.64257,41.49625],[-81.63957,41.49337],[-81.62851,41.49341],[-81.62854,41.49989],
      [-81.64067,41.50049],[-81.64064,41.49617],[-81.64257,41.49625]]],
-    [0,3,[[-81.69365,41.49001],[-81.69323,41.48825],[-81.69227,41.48679],[-81.69004,41.48624],
+    [0,-1,[[-81.69365,41.49001],[-81.69323,41.48825],[-81.69227,41.48679],[-81.69004,41.48624],
      [-81.68818,41.48658],[-81.68731,41.48733],[-81.68174,41.48957],[-81.68079,41.48919],[-81.67985,41.48696],
      [-81.67741,41.48497],[-81.67565,41.48030],[-81.67153,41.47683],[-81.67002,41.47442],[-81.66896,41.47195],
      [-81.66902,41.46988],[-81.66413,41.46774],[-81.65736,41.46338],[-81.65971,41.47081],[-81.66793,41.47047],
@@ -2014,7 +2238,7 @@
   let curView = 'city';
   let curSquares = 'off';
   let curTracts = 'off';   // off | 2000s | 2010s
-  let curPlate = 'opener';   // matches the markup, which ships the opener visible
+  let curPlate = 'blank';   // matches the markup, which ships the blank plate up
 
   map.on('load', () => {
     // Base mask: navy everywhere except inside the city limits. It never changes —
@@ -2106,7 +2330,7 @@
   // The full-stage layers. 'map' is the absence of all of them, which is what
   // leaves the map itself showing, so it is a plate name like any other.
   const PLATES = {
-    opener:  document.getElementById('sc-plate-opener'),
+    blank:   document.getElementById('sc-plate-blank'),
     mcmichael: document.getElementById('sc-plate-mcmichael'),
     coach:   document.getElementById('sc-plate-coach'),
     fivepoints: document.getElementById('sc-plate-fivepoints')
@@ -2143,8 +2367,13 @@
 
     // The legend belongs to the map, so it hides whenever a plate covers it.
     document.body.classList.toggle('sc-on-map', name === 'map');
-
+    // And on a phone the blank plate stands down behind the copy: the band is
+    // the top half of the screen there, and the introduction wants all of it.
+    document.body.classList.toggle('sc-blank', name === 'blank');
   }
+
+  // The opening state, which applyPlate will not have run for.
+  document.body.classList.add('sc-blank');
 
   // The sheets that cover both tracks: the one the piece opens on, the one it
   // returns to for the close, and the montage chapter's clip. 'track' is the
@@ -2192,7 +2421,7 @@
   };
 
   function beatFigures(name) {
-    return (PHONE.matches && PHONE_BEATS[name]) || SHOT_BEATS[name] || [];
+    return (PHONE.matches ? PHONE_BEATS[name] : null) || SHOT_BEATS[name] || [];
   }
 
   function applyShot(name) {
@@ -2208,7 +2437,9 @@
       // Read before the class is changed: a picture that is on the screen now
       // and will not be after this beat is one that is leaving, and it leaves
       // the way it was read rather than backing out the way it came.
-      if (!on && shot.classList.contains('sc-is-visible')) shot.classList.add('sc-is-gone');
+      if (!on) {
+        if (shot.classList.contains('sc-is-visible')) shot.classList.add('sc-is-gone');
+      }
       // A picture that left upwards is still up there, invisible, held at the
       // top of its travel. Dropping that and showing it in the same breath
       // would carry it from where it went to where it belongs, so it would
@@ -2217,11 +2448,13 @@
       // back below the window first, with the transition off for the single
       // frame that takes, and only then shown: in from underneath every time,
       // out over the top every time, whichever way the reader is going.
-      if (on && shot.classList.contains('sc-is-gone')) {
-        shot.style.transition = 'none';
-        shot.classList.remove('sc-is-gone');
-        void shot.offsetHeight;            // flush, so the reset is not animated
-        shot.style.transition = '';
+      if (on) {
+        if (shot.classList.contains('sc-is-gone')) {
+          shot.style.transition = 'none';
+          shot.classList.remove('sc-is-gone');
+          void shot.offsetHeight;          // flush, so the reset is not animated
+          shot.style.transition = '';
+        }
       }
       shot.classList.toggle('sc-is-visible', on);
     }
@@ -2306,7 +2539,9 @@
     const clip = name === 'montage' ? montageVideo : null;
     if (!clip || clip.preload === 'auto') return;
     const net = navigator.connection;
-    if (net && (net.saveData || /2g/.test(net.effectiveType || ''))) return;
+    if (net) {
+      if (net.saveData || /2g/.test(net.effectiveType || '')) return;
+    }
     clip.preload = 'auto';
     clip.load();
   }
@@ -2335,7 +2570,15 @@
                          name === '2010s' ? TRACT_FILL : 0);
   }
 
-  // off, or the decade the fill is showing. The title rides on these classes.
+  // off, or which of the two windows the fill is showing. The title rides on
+  // these classes.
+  // The names 2000s and 2010s are historical: they were the two decades this
+  // map showed before the data changed, and they are now simply the earlier
+  // window (2010-2015) and the later one (2019-2024). They are keys, not
+  // claims — the periods the reader sees are the two title lines in the
+  // markup, and those are what must be kept true. Renaming them would mean
+  // editing every data-tracts attribute in the copy, which is churn with a
+  // typo in it; this note is cheaper and does the same job.
   function applyTracts(name) {
     if (name === curTracts) return;
     curTracts = name;
@@ -2348,11 +2591,44 @@
   // The width the document has, which the full-window copy on the sheets is
   // laid out against: 100vw counts the scrollbar, and copy that wide would
   // push a horizontal one out at the other side.
+  // ...and how far from the left edge the piece has been put, so it can pull
+  // itself back out. Measured after --win, because that is what decides the
+  // piece's width and so where its box lands. The sum converges in one pass
+  // and is stable on a repeat: the margin already applied is added back
+  // before the offset is taken off, so once the left edge reads 0 the value
+  // stops changing rather than walking the piece off the screen.
+  const piece = document.querySelector('.sc-piece');
+  const root = document.documentElement;
   function measureWindow() {
-    document.documentElement.style.setProperty(
-      '--win', document.documentElement.clientWidth + 'px');
+    const win = root.clientWidth + 'px';
+    if (root.style.getPropertyValue('--win') !== win) {
+      root.style.setProperty('--win', win);
+    }
+    const applied = parseFloat(getComputedStyle(piece).marginLeft) || 0;
+    const left = piece.getBoundingClientRect().left;
+    const bleed = (applied - left) + 'px';
+    if (root.style.getPropertyValue('--bleed') !== bleed) {
+      root.style.setProperty('--bleed', bleed);
+    }
   }
   measureWindow();
+
+  // Once at load and once a resize is not enough. The page goes on changing
+  // shape after the script has run — an ad slot arrives, a font swaps, a
+  // plugin wraps the content in one more div — and any of that can move the
+  // piece's box without the window changing size at all. Measured once, the
+  // two values above then describe a layout that no longer exists, and the
+  // piece is laid out against it: the symptom is a piece that is the right
+  // width and in the wrong place. So the document and the piece's own parent
+  // are watched, and a change to either re-measures. It cannot chase itself,
+  // because the sum settles in one pass and neither value is written unless
+  // it has actually changed.
+  if (window.ResizeObserver) {
+    const relayout = new ResizeObserver(() => measureWindow());
+    relayout.observe(root);
+    const host = piece.parentElement;
+    if (host) relayout.observe(host);
+  }
 
   // The map has the stage to itself and only wants breathing room inside it.
   function mapPadding() {
@@ -2384,14 +2660,15 @@
   }
 
   const cues = [...document.querySelectorAll('.sc-cue')];
-  const masthead = cues[0];
 
   // Mark the cues that change the screen itself; the CSS gives those a gap long
   // enough that no copy is on the page while one turns. Plates need no such
   // mark: they crossfade under copy that goes on reading.
   cues.forEach((el, i) => {
     const prev = cues[i - 1];
-    if (prev && el.dataset.screen !== prev.dataset.screen) el.classList.add('sc-screen-turn');
+    if (prev) {
+      if (el.dataset.screen !== prev.dataset.screen) el.classList.add('sc-screen-turn');
+    }
   });
 
   scrollama()
@@ -2416,43 +2693,20 @@
   const boundaries = [];
   cues.forEach((el, i) => {
     const prev = cues[i - 1];
-    if (prev && el.dataset.screen !== prev.dataset.screen) {
-      boundaries.push({ last: prev, screen: el.dataset.screen, passed: false });
+    if (prev) {
+      if (el.dataset.screen !== prev.dataset.screen) {
+        boundaries.push({ last: prev, screen: el.dataset.screen, passed: false });
+      }
     }
   });
 
   // Derived rather than toggled, so each boundary can report on its own and the
   // piece still starts on the screen the first cue asks for however they fire.
-  // On a phone the stage is the top of the page while the headline is there —
-  // the opening photograph and the headline go up the window together — and
-  // the top of the window itself from then on. The first boundary is where
-  // that changes, and the sheet it raises is what hides the change: going
-  // down, the stage waits for the sheet to finish covering it before it moves,
-  // and coming back up the sheet is still opaque at the moment of the turn, so
-  // the stage can move at once. Off a phone the class changes nothing.
-  let pinTimer;
-  function setPinned(on) {
-    clearTimeout(pinTimer);
-    if (!on) return applyPinned(false);
-    pinTimer = setTimeout(() => applyPinned(true), SCREEN_FADE_MS);
-  }
-
-  // On a phone this class is also what takes the stage from the whole window
-  // down to the band at the top of it, so the canvas is a different shape
-  // after it and has to be told, and the camera put back inside the new one.
-  // Both happen under the sheet. Off a phone the stage does not change size
-  // and the refit lands the camera exactly where it already was.
-  function applyPinned(on) {
-    if (document.body.classList.contains('sc-past-masthead') === on) return;
-    document.body.classList.toggle('sc-past-masthead', on);
-    map.resize();
-    moveCamera(curView, 0);
-  }
-
+  // The stage is one size for the whole piece now that it does not open on a
+  // photograph of its own, so there is nothing to resize or refit here.
   function settleScreen() {
     let screen = cues[0].dataset.screen;
     for (const b of boundaries) if (b.passed) screen = b.screen;
-    setPinned(boundaries.length > 0 && boundaries[0].passed);
     applyScreen(screen);
   }
 
@@ -2476,23 +2730,11 @@
   boundaries.forEach(b => {
     new IntersectionObserver(([entry]) => {
       // Gone off the top, as opposed to not yet arrived at the foot.
-      b.passed = !entry.isIntersecting && entry.boundingClientRect.bottom <= 0;
+      b.passed = entry.isIntersecting ? false
+                                      : entry.boundingClientRect.bottom <= 0;
       settleScreen();
     }, { threshold: 0 }).observe(b.last);
   });
-
-  // Put the opening photograph back on the stage when the headline is on the
-  // page. This is its own observer rather than a scrollama cue: the masthead's
-  // box ends around 370px while the cue line sits at 60% of the viewport, so it
-  // never becomes the active step and so never fires an enter to hang this on.
-  // Only that way round — the stage is handed on by the last of the opening
-  // sheet's beats, several screens further down, so the photograph
-  // is crossfaded away under a sheet that has long been up rather than in front
-  // of a reader who has flicked past the headline faster than it could arrive.
-  new IntersectionObserver(
-    ([entry]) => { if (entry.isIntersecting) applyPlate('opener'); },
-    { threshold: 0, rootMargin: '-25% 0px 0px 0px' }
-  ).observe(masthead);
 
   // ---- arriving somewhere without having travelled there ------------------
   // Everything above watches things cross a line: scrollama a cue crossing the
@@ -2514,7 +2756,9 @@
     // Placed, not flown. A reader who has jumped has not travelled, and a
     // flight across the city would be a long answer to a question they did
     // not ask. A view that is already right costs nothing either way.
-    if (d.view && d.view !== curView) { curView = d.view; moveCamera(d.view, 0); }
+    if (d.view) {
+      if (d.view !== curView) { curView = d.view; moveCamera(d.view, 0); }
+    }
     if (d.squares) applySquares(d.squares);
     if (d.tracts) applyTracts(d.tracts);
     if (d.plate) applyPlate(d.plate);
